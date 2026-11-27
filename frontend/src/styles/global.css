@@ -266,7 +266,6 @@ div.reward-line { display: flex; justify-content: flex-start; }
 .island-art { width: 140px; height: 140px; display: flex; align-items: center; justify-content: center; margin: calc(-1 * var(--s3)) 0 calc(-1 * var(--s2)); }
 .island.clickable:hover .island-art { animation: bob 1.6s ease-in-out infinite; }
 .island-name { font: 800 1.2rem var(--font-head); }
-.island-stars { color: var(--star); font-weight: 800; }
 
 .level-path { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--s3); position: relative; }
 .level-path::before { content: ''; position: absolute; left: 34px; top: 24px; bottom: 24px; border-left: 4px dotted var(--border); }
@@ -301,14 +300,6 @@ div.reward-line { display: flex; justify-content: flex-start; }
 .lives .heart { color: var(--off); font-size: 1.6rem; }
 .lives .heart.on { color: var(--heart); }
 
-.intro-card { min-height: 300px; display: flex; flex-direction: column; justify-content: space-between; }
-.worked-example { display: flex; flex-direction: column; gap: var(--s2); }
-.example-sentence { font-size: 1.5rem; font-weight: 800; background: var(--bg); border-radius: var(--radius-md); padding: var(--s4); margin: 0; }
-.example-label { font-size: 1.1rem; margin: 0; }
-.example-label strong { color: var(--highlight-text); }
-.dots { display: flex; gap: var(--s2); justify-content: center; margin: var(--s3) 0; }
-.dot { width: 12px; height: 12px; border-radius: 50%; background: var(--surface-2); border: 2px solid var(--border-strong); }
-.dot.on { background: var(--primary); border-color: var(--primary); width: 28px; border-radius: 999px; }
 
 /* Play — sized so the whole game fits on one screen without scrolling */
 .page.play { max-width: 1200px; padding-top: var(--s3); padding-bottom: var(--s3); }

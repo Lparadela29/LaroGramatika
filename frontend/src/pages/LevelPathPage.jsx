@@ -38,7 +38,7 @@ export default function LevelPathPage() {
                   {lv.state === 'LOCKED' ? (
                     <div className="level-card" title="Tapusin muna ang naunang antas">{body}</div>
                   ) : (
-                    <Link className="level-card clickable" to={`/levels/${lv.levelId}/intro`}>{body}</Link>
+                    <Link className="level-card clickable" to={`/levels/${lv.levelId}/play`}>{body}</Link>
                   )}
                 </li>
               );

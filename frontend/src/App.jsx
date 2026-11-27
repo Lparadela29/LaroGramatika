@@ -10,7 +10,6 @@ import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
 import VerifyEmailPage from './pages/VerifyEmailPage.jsx';
 import IslandMapPage from './pages/IslandMapPage.jsx';
 import LevelPathPage from './pages/LevelPathPage.jsx';
-import LevelIntroPage from './pages/LevelIntroPage.jsx';
 import ResultsPage from './pages/ResultsPage.jsx';
 import AvatarPage from './pages/AvatarPage.jsx';
 import BadgesPage from './pages/BadgesPage.jsx';
@@ -33,7 +32,6 @@ export default function App() {
       <Route element={<ProtectedRoute />}>
         <Route path="/map" element={<IslandMapPage />} />
         <Route path="/islands/:islandId" element={<LevelPathPage />} />
-        <Route path="/levels/:levelId/intro" element={<LevelIntroPage />} />
         <Route
           path="/levels/:levelId/play"
           element={<Suspense fallback={<Loading text="Inihahanda ang laro..." />}><PlayPage /></Suspense>}

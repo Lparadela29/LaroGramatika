@@ -46,7 +46,13 @@ export default function PlayPage() {
       })
       .catch((err) => setError(errorMessage(err)));
   }, [levelId]);
-  useEffect(load, [load]);
+  // Start the level once per visit (React StrictMode runs effects twice in development)
+  const startedFor = useRef(null);
+  useEffect(() => {
+    if (startedFor.current === levelId) return;
+    startedFor.current = levelId;
+    load();
+  }, [levelId, load]);
 
   const item = session?.items[index];
   const isMaze = session?.activityType?.startsWith('MAZE_');
@@ -183,7 +189,7 @@ export default function PlayPage() {
 
   return (
     <>
-      <TopBar back={`/levels/${levelId}/intro`} title={session.levelTitle} />
+      <TopBar back={`/islands/${session.islandId}`} title={session.levelTitle} />
       <main className="page play">
         <div className="play-header">
           <span className="progress">Tanong {index + 1} sa {session.items.length}</span>

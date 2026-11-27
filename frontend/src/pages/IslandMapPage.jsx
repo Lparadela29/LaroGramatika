@@ -35,7 +35,6 @@ export default function IslandMapPage() {
                   <div className="island-art"><IslandArt n={isl.number} locked={!isl.unlocked} /></div>
                   <div className="island-name">Isla {isl.number}: {isl.name}</div>
                   <div className="muted">{isl.gradingPeriod}</div>
-                  <div className="island-stars">★ {isl.starsEarned} / {isl.starsPossible}</div>
                   {isl.cleared && <span className="tag ok">Tapos na!</span>}
                   {isl.islandId === map.currentIslandId && !isl.cleared && <span className="tag">Narito ka</span>}
                 </>

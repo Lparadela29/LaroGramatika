@@ -1,6 +1,7 @@
 package com.larogramatika.level;
 
 import com.larogramatika.domain.Item;
+import com.larogramatika.domain.LearnerLevelId;
 import com.larogramatika.domain.Level;
 import com.larogramatika.domain.LevelProgress;
 import com.larogramatika.repository.ItemRepository;
@@ -28,9 +29,9 @@ public class ItemSelectionService {
         List<Item> pool = new ArrayList<>(itemRepository.findByLevelIdAndActiveTrue(level.getId()));
         int count = Math.min(level.getItemsPerSession(), pool.size());
 
-        LevelProgress progress = levelProgressRepository.findById(
-                        new com.larogramatika.domain.LearnerLevelId(learnerId, level.getId()))
-                .orElseGet(() -> new LevelProgress(learnerId, level.getId()));
+        levelProgressRepository.ensureExists(learnerId, level.getId());
+        LevelProgress progress = levelProgressRepository.findById(new LearnerLevelId(learnerId, level.getId()))
+                .orElseThrow();
         Set<Integer> lastSet = new HashSet<>(progress.getLastItemIds());
 
         List<Item> unused = pool.stream().filter(i -> !lastSet.contains(i.getId())).toList();

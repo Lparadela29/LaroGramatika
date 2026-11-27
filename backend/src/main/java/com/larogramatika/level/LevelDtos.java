@@ -10,10 +10,6 @@ public final class LevelDtos {
     private LevelDtos() {
     }
 
-    public record LevelIntroResponse(int levelId, String title, String activityType, int islandId,
-                                     List<String> introScreens, JsonNode workedExample, boolean clearedBefore) {
-    }
-
     public record PieceDto(int id, String text, String role) {
     }
 
@@ -21,7 +17,7 @@ public final class LevelDtos {
     public record ItemDto(int itemId, String itemType, String prompt, JsonNode content, List<PieceDto> pieces) {
     }
 
-    public record SessionStartResponse(UUID sessionId, int levelId, String levelTitle, String activityType,
+    public record SessionStartResponse(UUID sessionId, int levelId, int islandId, String levelTitle, String activityType,
                                        int lives, int maxLives, int chaserStepMs, int currentIndex,
                                        List<ItemDto> items) {
     }

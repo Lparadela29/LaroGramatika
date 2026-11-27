@@ -23,7 +23,6 @@ export const mapApi = {
 };
 
 export const levelApi = {
-  intro: (levelId) => data(api.get(`/levels/${levelId}/intro`)),
   startSession: (levelId) => data(api.post(`/levels/${levelId}/sessions`)),
   submitAttempt: (sessionId, body) => data(api.post(`/sessions/${sessionId}/attempts`, body)),
   logEvent: (sessionId, body) => data(api.post(`/sessions/${sessionId}/events`, body)),

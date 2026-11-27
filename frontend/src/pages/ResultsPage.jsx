@@ -64,7 +64,7 @@ export default function ResultsPage() {
           <div className="row">
             <button className="btn" onClick={() => navigate(`/levels/${result.levelId}/play`)}>Ulitin</button>
             {result.unlocked?.levelId && (
-              <button className="btn primary" onClick={() => navigate(`/levels/${result.unlocked.levelId}/intro`)}>
+              <button className="btn primary" onClick={() => navigate(`/levels/${result.unlocked.levelId}/play`)}>
                 Susunod na Antas →
               </button>
             )}

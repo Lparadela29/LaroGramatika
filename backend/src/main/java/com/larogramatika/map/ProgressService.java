@@ -83,10 +83,9 @@ public class ProgressService {
 
     private IslandDto toDto(Island island, Snapshot s) {
         List<Level> levels = s.levelsByIsland.get(island.getId());
-        int earned = levels.stream().mapToInt(l -> s.bestStars(l.getId())).sum();
         boolean cleared = levels.stream().allMatch(l -> s.isCleared(l.getId()));
         return new IslandDto(island.getId(), island.getNumber(), island.getName(), island.getGradingPeriod(),
-                isIslandUnlocked(island, s), cleared, earned, levels.size() * 3);
+                isIslandUnlocked(island, s), cleared);
     }
 
     private boolean isIslandUnlocked(Island island, Snapshot s) {
@@ -120,13 +119,11 @@ public class ProgressService {
 
     private Snapshot snapshot(UUID learnerId) {
         List<Island> islands = islandRepository.findAllByOrderByNumberAsc();
+        // One query for all levels (each database round trip costs ~150 ms on the hosted database)
+        List<Level> all = levelRepository.findAllInMapOrder();
         Map<Integer, List<Level>> byIsland = new LinkedHashMap<>();
-        List<Level> all = new ArrayList<>();
-        for (Island i : islands) {
-            List<Level> levels = levelRepository.findByIslandIdOrderByOrderNoAsc(i.getId());
-            byIsland.put(i.getId(), levels);
-            all.addAll(levels);
-        }
+        islands.forEach(i -> byIsland.put(i.getId(), new ArrayList<>()));
+        all.forEach(l -> byIsland.get(l.getIsland().getId()).add(l));
         Map<Integer, LevelProgress> progress = levelProgressRepository.findByIdLearnerId(learnerId).stream()
                 .collect(Collectors.toMap(LevelProgress::getLevelId, Function.identity()));
         return new Snapshot(islands, byIsland, all, progress);

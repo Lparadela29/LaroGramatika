@@ -10,7 +10,7 @@ public final class MapDtos {
     public enum LevelState { LOCKED, AVAILABLE, CLEARED }
 
     public record IslandDto(int islandId, int number, String name, String gradingPeriod,
-                            boolean unlocked, boolean cleared, int starsEarned, int starsPossible) {
+                            boolean unlocked, boolean cleared) {
     }
 
     public record IslandMapResponse(List<IslandDto> islands, int currentIslandId) {
