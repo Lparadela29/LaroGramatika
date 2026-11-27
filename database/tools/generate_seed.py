@@ -37,8 +37,6 @@ SETTINGS = [
     ("scaffold.attempt", "3", "Wrong attempt number that triggers the scaffold"),
     ("reveal.attempt", "5", "Wrong attempt number that reveals the answer"),
     ("hints.max", "2", "Maximum hints per item"),
-    ("login.maxAttempts", "5", "Failed sign-ins before lock"),
-    ("login.lockMinutes", "5", "Lock duration in minutes"),
     ("reset.validMinutes", "30", "Password reset link validity in minutes"),
     ("verify.validHours", "24", "Email verification link validity in hours"),
 ]

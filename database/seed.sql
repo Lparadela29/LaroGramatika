@@ -8,8 +8,6 @@ INSERT INTO system_setting (key, value, description) VALUES ('chaser.stepMs', '6
 INSERT INTO system_setting (key, value, description) VALUES ('scaffold.attempt', '3', 'Wrong attempt number that triggers the scaffold');
 INSERT INTO system_setting (key, value, description) VALUES ('reveal.attempt', '5', 'Wrong attempt number that reveals the answer');
 INSERT INTO system_setting (key, value, description) VALUES ('hints.max', '2', 'Maximum hints per item');
-INSERT INTO system_setting (key, value, description) VALUES ('login.maxAttempts', '5', 'Failed sign-ins before lock');
-INSERT INTO system_setting (key, value, description) VALUES ('login.lockMinutes', '5', 'Lock duration in minutes');
 INSERT INTO system_setting (key, value, description) VALUES ('reset.validMinutes', '30', 'Password reset link validity in minutes');
 INSERT INTO system_setting (key, value, description) VALUES ('verify.validHours', '24', 'Email verification link validity in hours');
 INSERT INTO error_code (code, activity_type, message, is_general) VALUES ('BAHAGI_SWAP', 'MAZE_BAHAGI', 'Ang ''{choice}'' ay {label}. Tandaan: ang SIMUNO ang pinag-uusapan, at ang PANAGURI ang nagsasabi tungkol dito.', FALSE);

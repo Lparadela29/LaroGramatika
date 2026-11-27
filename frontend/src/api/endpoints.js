@@ -14,11 +14,7 @@ export const authApi = {
 export const accountApi = {
   get: () => data(api.get('/account')),
   setEmail: (email) => data(api.put('/account/email', { email })),
-  resend: () => api.post('/account/email/resend'),
-  removeEmail: () => api.delete('/account/email'),
   verifyEmail: (token) => api.post('/account/email/verify', { token }),
-  changePassword: (body) => api.put('/account/password', body),
-  changeAvatar: (avatarCode) => data(api.put('/account/avatar', { avatarCode })),
 };
 
 export const mapApi = {

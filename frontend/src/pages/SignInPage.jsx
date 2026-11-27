@@ -24,12 +24,7 @@ export default function SignInPage() {
       signIn(res);
       navigate('/map', { replace: true });
     } catch (err) {
-      const d = err.response?.data;
-      if (d?.error === 'ACCOUNT_LOCKED') {
-        setError(`Maraming maling subok. Maghintay ng ${d.minutesLeft ?? 5} minuto bago subukan ulit.`);
-      } else {
-        setError(errorMessage(err, 'Mali ang nickname o password.'));
-      }
+      setError(errorMessage(err, 'Mali ang nickname o password.'));
     } finally {
       setBusy(false);
     }

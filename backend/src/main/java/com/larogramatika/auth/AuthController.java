@@ -8,24 +8,18 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
 
     private final AuthService authService;
-    private final NicknameSuggestionService suggestionService;
-
-    public AuthController(AuthService authService, NicknameSuggestionService suggestionService) {
+    public AuthController(AuthService authService) {
         this.authService = authService;
-        this.suggestionService = suggestionService;
     }
 
     @GetMapping("/nicknames/{nickname}/availability")
     public NicknameAvailabilityResponse checkNickname(@PathVariable String nickname) {
-        boolean available = suggestionService.isAvailable(nickname);
-        return new NicknameAvailabilityResponse(available, available ? List.of() : suggestionService.suggest(nickname));
+        return new NicknameAvailabilityResponse(authService.isNicknameAvailable(nickname));
     }
 
     @PostMapping("/register")

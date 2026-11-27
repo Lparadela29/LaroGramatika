@@ -4,8 +4,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-import java.util.List;
-
 /** Request and response DTOs for Module 1 (accounts). */
 public final class AuthDtos {
 
@@ -28,7 +26,7 @@ public final class AuthDtos {
     public record AuthResponse(String token, String nickname, String avatarCode) {
     }
 
-    public record NicknameAvailabilityResponse(boolean available, List<String> suggestions) {
+    public record NicknameAvailabilityResponse(boolean available) {
     }
 
     public record ResetRequest(@NotBlank String nickname) {

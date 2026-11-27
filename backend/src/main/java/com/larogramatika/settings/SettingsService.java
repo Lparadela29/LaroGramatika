@@ -19,8 +19,6 @@ public class SettingsService {
     public static final String SCAFFOLD_ATTEMPT = "scaffold.attempt";
     public static final String REVEAL_ATTEMPT = "reveal.attempt";
     public static final String HINTS_MAX = "hints.max";
-    public static final String LOGIN_MAX_ATTEMPTS = "login.maxAttempts";
-    public static final String LOGIN_LOCK_MINUTES = "login.lockMinutes";
     public static final String RESET_VALID_MINUTES = "reset.validMinutes";
     public static final String VERIFY_VALID_HOURS = "verify.validHours";
 
@@ -28,7 +26,6 @@ public class SettingsService {
             Map.entry(MASTERY_THRESHOLD, 70), Map.entry(STARS_TWO, 85),
             Map.entry(LIVES_START, 3), Map.entry(LIVES_MAX, 5), Map.entry(CHASER_STEP_MS, 650),
             Map.entry(SCAFFOLD_ATTEMPT, 3), Map.entry(REVEAL_ATTEMPT, 5), Map.entry(HINTS_MAX, 2),
-            Map.entry(LOGIN_MAX_ATTEMPTS, 5), Map.entry(LOGIN_LOCK_MINUTES, 5),
             Map.entry(RESET_VALID_MINUTES, 30), Map.entry(VERIFY_VALID_HOURS, 24));
 
     private final SystemSettingRepository repository;

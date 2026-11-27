@@ -20,6 +20,10 @@
     <properties>
         <java.version>17</java.version>
         <jjwt.version>0.12.6</jjwt.version>
+        <!-- 1.18.38 supports compiling on JDK 24 (Spring Boot 3.3 manages an older one) -->
+        <lombok.version>1.18.38</lombok.version>
+        <!-- Mockito needs Byte Buddy 1.17+ to run tests on JDK 24 -->
+        <byte-buddy.version>1.17.8</byte-buddy.version>
     </properties>
 
     <dependencies>

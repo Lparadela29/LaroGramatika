@@ -4,7 +4,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -33,6 +35,13 @@ public class GlobalExceptionHandler {
                 .map(e -> e.getDefaultMessage())
                 .orElse("May mali sa inilagay mo.");
         return ResponseEntity.badRequest().body(Map.of("error", "VALIDATION", "message", message));
+    }
+
+    /** Unknown routes and wrong HTTP methods are 404/405, not server errors. */
+    @ExceptionHandler({NoResourceFoundException.class, HttpRequestMethodNotSupportedException.class})
+    public ResponseEntity<Map<String, Object>> handleNotFound(Exception ex) {
+        HttpStatus status = ex instanceof HttpRequestMethodNotSupportedException ? HttpStatus.METHOD_NOT_ALLOWED : HttpStatus.NOT_FOUND;
+        return ResponseEntity.status(status).body(Map.of("error", "NOT_FOUND", "message", "Walang ganitong pahina."));
     }
 
     @ExceptionHandler(Exception.class)

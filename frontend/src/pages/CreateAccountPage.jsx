@@ -14,7 +14,6 @@ export default function CreateAccountPage() {
   const { signIn } = useAuth();
   const [step, setStep] = useState(1);
   const [nickname, setNickname] = useState('');
-  const [suggestions, setSuggestions] = useState([]);
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [avatar, setAvatar] = useState('');
@@ -24,7 +23,6 @@ export default function CreateAccountPage() {
   async function checkNickname(e) {
     e.preventDefault();
     setError('');
-    setSuggestions([]);
     if (!NICK_RE.test(nickname)) {
       setError('Ang nickname ay 3 hanggang 15 na letra o numero. Walang espasyo.');
       return;
@@ -33,10 +31,7 @@ export default function CreateAccountPage() {
     try {
       const res = await authApi.checkNickname(nickname);
       if (res.available) setStep(2);
-      else {
-        setError('May gumagamit na ng nickname na ito. Pumili ng iba.');
-        setSuggestions(res.suggestions || []);
-      }
+      else setError('May gumagamit na ng nickname na ito. Pumili ng iba.');
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -84,13 +79,6 @@ export default function CreateAccountPage() {
               Nickname
               <input value={nickname} autoFocus maxLength={15} onChange={(e) => setNickname(e.target.value.trim())} />
             </label>
-            {suggestions.length > 0 && (
-              <div className="chips">
-                {suggestions.map((s) => (
-                  <button type="button" key={s} className="chip" onClick={() => setNickname(s)}>{s}</button>
-                ))}
-              </div>
-            )}
             <ErrorBox message={error} />
             <button className="btn primary big" disabled={busy}>Susunod →</button>
           </form>

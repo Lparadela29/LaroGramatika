@@ -6,6 +6,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+/** Account settings (MVP): view the account and add a parent email, verified by an emailed link. */
 @RestController
 @RequestMapping("/api/account")
 public class AccountController {
@@ -26,33 +27,10 @@ public class AccountController {
         return accountService.updateEmail(CurrentLearner.id(), req.email());
     }
 
-    @PostMapping("/email/resend")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void resendVerification() {
-        accountService.resendVerification(CurrentLearner.id());
-    }
-
-    @DeleteMapping("/email")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void removeEmail() {
-        accountService.removeEmail(CurrentLearner.id());
-    }
-
     /** Public: opened by the parent from the verification email. */
     @PostMapping("/email/verify")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void verifyEmail(@Valid @RequestBody TokenRequest req) {
         accountService.verifyEmail(req.token());
-    }
-
-    @PutMapping("/password")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void changePassword(@Valid @RequestBody ChangePasswordRequest req) {
-        accountService.changePassword(CurrentLearner.id(), req);
-    }
-
-    @PutMapping("/avatar")
-    public AccountResponse changeAvatar(@Valid @RequestBody AvatarRequest req) {
-        return accountService.changeAvatar(CurrentLearner.id(), req.avatarCode());
     }
 }

@@ -4,7 +4,6 @@ import { setUnauthorizedHandler, TOKEN_KEY } from '../api/client.js';
 import { authApi } from '../api/endpoints.js';
 
 const USER_KEY = 'lg_user';
-const IDLE_MS = 20 * 60 * 1000; // sign out after 20 minutes without activity (SRS NFR-S5)
 
 const AuthContext = createContext(null);
 
@@ -50,23 +49,6 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     setUnauthorizedHandler(() => signOut('Natapos ang iyong session. Mag-sign in ulit.'));
   }, [signOut]);
-
-  // Idle timer
-  useEffect(() => {
-    if (!token) return undefined;
-    let timer;
-    const reset = () => {
-      clearTimeout(timer);
-      timer = setTimeout(() => signOut('Matagal kang hindi gumalaw kaya ka na-sign out.'), IDLE_MS);
-    };
-    const events = ['pointerdown', 'keydown', 'touchstart'];
-    events.forEach((e) => window.addEventListener(e, reset));
-    reset();
-    return () => {
-      clearTimeout(timer);
-      events.forEach((e) => window.removeEventListener(e, reset));
-    };
-  }, [token, signOut]);
 
   const value = useMemo(
     () => ({ token, user, isSignedIn: !!token, signIn, signOut, updateUser }),

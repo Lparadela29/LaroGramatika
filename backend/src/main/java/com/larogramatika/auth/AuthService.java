@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.Map;
 
 /** Account creation (SRS 1.1) and sign-in (SRS 1.2). */
 @Service
@@ -22,14 +21,15 @@ public class AuthService {
     private final LearnerRepository learnerRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
-    private final LoginAttemptService loginAttemptService;
 
-    public AuthService(LearnerRepository learnerRepository, PasswordEncoder passwordEncoder,
-                       JwtService jwtService, LoginAttemptService loginAttemptService) {
+    public AuthService(LearnerRepository learnerRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
         this.learnerRepository = learnerRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
-        this.loginAttemptService = loginAttemptService;
+    }
+
+    public boolean isNicknameAvailable(String nickname) {
+        return !learnerRepository.existsByNicknameIgnoreCase(nickname);
     }
 
     @Transactional
@@ -53,19 +53,14 @@ public class AuthService {
         return new AuthResponse(jwtService.generateToken(learner.getId()), learner.getNickname(), learner.getAvatarCode());
     }
 
-    @Transactional(noRollbackFor = ApiException.class)
+    @Transactional
     public AuthResponse login(LoginRequest req) {
         ApiException wrong = new ApiException(HttpStatus.UNAUTHORIZED, "BAD_CREDENTIALS", "Mali ang nickname o password.");
         Learner learner = learnerRepository.findByNicknameIgnoreCase(req.nickname().trim()).orElseThrow(() -> wrong);
-        if (loginAttemptService.isLocked(learner)) {
-            throw new ApiException(HttpStatus.LOCKED, "ACCOUNT_LOCKED", "Maghintay ng 5 minuto bago subukan ulit.",
-                    Map.of("minutesLeft", loginAttemptService.minutesLeft(learner)));
-        }
         if (!passwordEncoder.matches(req.password(), learner.getPasswordHash())) {
-            loginAttemptService.recordFailure(learner);
             throw wrong;
         }
-        loginAttemptService.recordSuccess(learner);
+        learner.setLastActiveAt(LocalDateTime.now());
         return new AuthResponse(jwtService.generateToken(learner.getId()), learner.getNickname(), learner.getAvatarCode());
     }
 }

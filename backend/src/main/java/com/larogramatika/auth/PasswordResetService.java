@@ -25,19 +25,17 @@ public class PasswordResetService {
     private final LearnerRepository learnerRepository;
     private final EmailTokenService emailTokenService;
     private final EmailService emailService;
-    private final LoginAttemptService loginAttemptService;
     private final PasswordEncoder passwordEncoder;
     private final SettingsService settings;
     private final String frontendUrl;
 
     public PasswordResetService(LearnerRepository learnerRepository, EmailTokenService emailTokenService,
-                                EmailService emailService, LoginAttemptService loginAttemptService,
+                                EmailService emailService,
                                 PasswordEncoder passwordEncoder, SettingsService settings,
                                 @Value("${app.frontend-url}") String frontendUrl) {
         this.learnerRepository = learnerRepository;
         this.emailTokenService = emailTokenService;
         this.emailService = emailService;
-        this.loginAttemptService = loginAttemptService;
         this.passwordEncoder = passwordEncoder;
         this.settings = settings;
         this.frontendUrl = frontendUrl.split(",")[0];
@@ -65,6 +63,5 @@ public class PasswordResetService {
         Learner learner = emailTokenService.consume(req.token(), TokenType.RESET);
         learner.setPasswordHash(passwordEncoder.encode(req.newPassword()));
         emailTokenService.invalidateAll(learner, TokenType.RESET);
-        loginAttemptService.recordSuccess(learner); // clears any sign-in lock
     }
 }
