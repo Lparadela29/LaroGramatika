@@ -7,8 +7,8 @@ import { buildResponse, previewText, slotsFor } from './slots.js';
 const ROLE_CLASS = { CLAUSE: 'clause', MARKER: 'marker', SENTENCE: 'sentence', CHUNK: 'chunk' };
 
 /**
- * Drag-and-drop construction workspace. Pieces can be dragged into slots or tapped:
- * tap a piece to put it in the first empty matching slot; tap a placed piece to take it back.
+ * Drag-and-drop construction workspace (MVP: drag only). Drag a piece into a matching slot;
+ * drag a placed piece back to the pool to take it out.
  */
 export default function BuildGame({ activityType, item, disabledIds, busy, onSubmit }) {
   const slots = useMemo(() => slotsFor(activityType), [activityType]);
@@ -51,11 +51,6 @@ export default function BuildGame({ activityType, item, disabledIds, busy, onSub
     setPlaced((p) => Object.fromEntries(Object.entries(p).filter(([k, id]) => id !== pieceId || k === lockedSlot)));
   }
 
-  function tapPiece(piece) {
-    const empty = slots.find((s) => s.accepts === piece.role && placed[s.key] == null && s.key !== lockedSlot);
-    if (empty) putInSlot(piece.id, empty.key);
-  }
-
   function onDragEnd({ active, over }) {
     const pieceId = active.data.current?.pieceId;
     if (!over || pieceId == null) return;
@@ -74,14 +69,14 @@ export default function BuildGame({ activityType, item, disabledIds, busy, onSub
 
         <div className={`slots ${isParagraph ? 'paragraph' : 'sentence'}`}>
           {slots.map((s) => (
-            <Slot key={s.key} slot={s} piece={pieceById[placed[s.key]]} locked={s.key === lockedSlot} onTap={takeBack} />
+            <Slot key={s.key} slot={s} piece={pieceById[placed[s.key]]} locked={s.key === lockedSlot} />
           ))}
         </div>
 
         <div className="preview" aria-live="polite">{preview || 'Ilagay ang mga piraso sa mga kahon.'}</div>
 
         <Pool>
-          {pool.map((p) => <Piece key={p.id} piece={p} onTap={() => tapPiece(p)} />)}
+          {pool.map((p) => <Piece key={p.id} piece={p} />)}
         </Pool>
 
         <button className="btn primary big" disabled={!complete || busy} onClick={() => onSubmit(buildResponse(activityType, placed))}>
@@ -92,14 +87,14 @@ export default function BuildGame({ activityType, item, disabledIds, busy, onSub
   );
 }
 
-function Slot({ slot, piece, locked, onTap }) {
+function Slot({ slot, piece, locked }) {
   const { setNodeRef, isOver } = useDroppable({ id: slot.key });
   return (
     <div ref={setNodeRef} className={`slot ${ROLE_CLASS[slot.accepts]} ${isOver ? 'over' : ''} ${piece ? 'filled' : ''}`}>
       <span className="slot-label">{slot.label}</span>
       {piece ? (
         locked ? <div className={`piece ${ROLE_CLASS[piece.role]} locked`}>{piece.text}</div>
-          : <Piece piece={piece} onTap={() => onTap(piece.id)} />
+          : <Piece piece={piece} />
       ) : (
         <span className="slot-empty">＋</span>
       )}
@@ -112,7 +107,7 @@ function Pool({ children }) {
   return <div ref={setNodeRef} className={`pool ${isOver ? 'over' : ''}`}>{children}</div>;
 }
 
-function Piece({ piece, onTap }) {
+function Piece({ piece }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: `piece-${piece.id}`,
     data: { pieceId: piece.id },
@@ -123,7 +118,6 @@ function Piece({ piece, onTap }) {
       ref={setNodeRef}
       style={style}
       className={`piece ${ROLE_CLASS[piece.role]} ${isDragging ? 'dragging' : ''}`}
-      onClick={onTap}
       {...listeners}
       {...attributes}
     >
