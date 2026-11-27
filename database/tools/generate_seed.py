@@ -34,8 +34,6 @@ SETTINGS = [
     ("lives.start", "3", "Starting lives in maze levels"),
     ("lives.max", "5", "Maximum lives in maze levels"),
     ("chaser.stepMs", "650", "Milliseconds per tile for chasers (higher = slower)"),
-    ("scaffold.attempt", "3", "Wrong attempt number that triggers the scaffold"),
-    ("reveal.attempt", "5", "Wrong attempt number that reveals the answer"),
     ("hints.max", "2", "Maximum hints per item"),
     ("reset.validMinutes", "30", "Password reset link validity in minutes"),
     ("verify.validHours", "24", "Email verification link validity in hours"),

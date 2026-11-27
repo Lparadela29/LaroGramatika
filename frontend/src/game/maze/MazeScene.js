@@ -20,7 +20,7 @@ const CHUNK_COLORS = [0xff8a5c, 0x3fd3c4, 0xffd24a, 0x5fdc8f, 0xb99bff];
  * it only reports which chunk was collected, and React asks the server.
  *
  * Bus events in:  load {pieces, stepMs, playerEmoji, playerArt}, pause, resume, reset-positions,
- *                 remove [pieceIds], dir 'up'|'down'|'left'|'right'|null
+ *                 dir 'up'|'down'|'left'|'right'|null
  * Bus events out: ready, collect pieceId, contact
  */
 export default class MazeScene extends Phaser.Scene {
@@ -53,7 +53,6 @@ export default class MazeScene extends Phaser.Scene {
       this.invulnerableUntil = this.time.now + 1200;
     });
     on('reset-positions', this.resetPositions);
-    on('remove', (ids) => ids.forEach((id) => this.removeChunk(id)));
     on('dir', (d) => (this.touchDir = d));
 
     this.bus.emit('ready');
@@ -175,14 +174,6 @@ export default class MazeScene extends Phaser.Scene {
       this.place(c.sprite, c);
     });
     this.invulnerableUntil = this.time.now + 1500;
-  }
-
-  removeChunk(pieceId) {
-    const c = this.chunks?.find((k) => k.pieceId === pieceId);
-    if (!c) return;
-    c.gem.destroy();
-    c.label.destroy();
-    this.chunks = this.chunks.filter((k) => k !== c);
   }
 
   place(sprite, pos) {

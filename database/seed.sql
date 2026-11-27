@@ -5,8 +5,6 @@ INSERT INTO system_setting (key, value, description) VALUES ('stars.two', '85', 
 INSERT INTO system_setting (key, value, description) VALUES ('lives.start', '3', 'Starting lives in maze levels');
 INSERT INTO system_setting (key, value, description) VALUES ('lives.max', '5', 'Maximum lives in maze levels');
 INSERT INTO system_setting (key, value, description) VALUES ('chaser.stepMs', '650', 'Milliseconds per tile for chasers (higher = slower)');
-INSERT INTO system_setting (key, value, description) VALUES ('scaffold.attempt', '3', 'Wrong attempt number that triggers the scaffold');
-INSERT INTO system_setting (key, value, description) VALUES ('reveal.attempt', '5', 'Wrong attempt number that reveals the answer');
 INSERT INTO system_setting (key, value, description) VALUES ('hints.max', '2', 'Maximum hints per item');
 INSERT INTO system_setting (key, value, description) VALUES ('reset.validMinutes', '30', 'Password reset link validity in minutes');
 INSERT INTO system_setting (key, value, description) VALUES ('verify.validHours', '24', 'Email verification link validity in hours');

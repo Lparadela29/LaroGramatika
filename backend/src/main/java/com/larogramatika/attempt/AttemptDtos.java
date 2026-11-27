@@ -4,8 +4,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.larogramatika.reward.RewardDtos.LevelResult;
 import jakarta.validation.constraints.NotNull;
 
-import java.util.List;
-
 public final class AttemptDtos {
 
     private AttemptDtos() {
@@ -20,16 +18,11 @@ public final class AttemptDtos {
     public record AttemptRequest(@NotNull Integer itemId, @NotNull JsonNode response, Integer timeSpentMs) {
     }
 
-    public record Reveal(String answerText, String explanation) {
-    }
-
-    public record FeedbackResult(boolean correct, String errorCode, String message, String chosenLabel,
-                                 int attemptNo, List<Integer> scaffoldRemovePieceIds, Reveal reveal) {
+    public record FeedbackResult(boolean correct, String errorCode, String message, String chosenLabel, int attemptNo) {
     }
 
     public record AttemptResult(boolean correct, String errorCode, String message, String chosenLabel,
-                                int attemptNo, List<Integer> scaffoldRemovePieceIds, Reveal reveal,
-                                int lives, int currentIndex, boolean levelFinished, LevelResult levelResult) {
+                                int attemptNo, int lives, int currentIndex, boolean levelFinished, LevelResult levelResult) {
     }
 
     public record GameEventRequest(@NotNull Integer itemId, @NotNull String type) {

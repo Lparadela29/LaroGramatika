@@ -68,7 +68,7 @@ public class AttemptService {
         if (fb.correct() && level.isMaze()) {
             session.setLives(Math.min(session.getLives() + 1, settings.getInt(SettingsService.LIVES_MAX)));
         }
-        if (fb.correct() || fb.reveal() != null) {
+        if (fb.correct()) { // a wrong answer keeps the learner on the same item to retry
             session.setCurrentIndex(session.getCurrentIndex() + 1);
         }
         LevelResult result = null;
@@ -79,7 +79,7 @@ public class AttemptService {
         sessionRepository.save(session);
 
         return new AttemptResult(fb.correct(), fb.errorCode(), fb.message(), fb.chosenLabel(), fb.attemptNo(),
-                fb.scaffoldRemovePieceIds(), fb.reveal(), session.getLives(), session.getCurrentIndex(),
+                session.getLives(), session.getCurrentIndex(),
                 finished, result);
     }
 

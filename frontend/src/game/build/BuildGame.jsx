@@ -10,7 +10,7 @@ const ROLE_CLASS = { CLAUSE: 'clause', MARKER: 'marker', SENTENCE: 'sentence', C
  * Drag-and-drop construction workspace (MVP: drag only). Drag a piece into a matching slot;
  * drag a placed piece back to the pool to take it out.
  */
-export default function BuildGame({ activityType, item, disabledIds, busy, onSubmit }) {
+export default function BuildGame({ activityType, item, busy, onSubmit }) {
   const slots = useMemo(() => slotsFor(activityType), [activityType]);
   const lockedSlot = item.content?.guided && item.content?.preplacedClauseId ? 'clause1' : null;
   const initial = () => (lockedSlot ? { clause1: item.content.preplacedClauseId } : {});
@@ -18,16 +18,10 @@ export default function BuildGame({ activityType, item, disabledIds, busy, onSub
 
   useEffect(() => setPlaced(initial()), [item.itemId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Scaffold: take back and hide pieces that are not part of any answer
-  useEffect(() => {
-    if (!disabledIds?.length) return;
-    setPlaced((p) => Object.fromEntries(Object.entries(p).filter(([, id]) => !disabledIds.includes(id))));
-  }, [disabledIds]);
-
   const pieceById = useMemo(() => Object.fromEntries(item.pieces.map((p) => [p.id, p])), [item.pieces]);
   const textOf = (id) => pieceById[id]?.text;
   const placedIds = new Set(Object.values(placed));
-  const pool = item.pieces.filter((p) => !placedIds.has(p.id) && !disabledIds?.includes(p.id));
+  const pool = item.pieces.filter((p) => !placedIds.has(p.id));
   const complete = slots.every((s) => placed[s.key] != null);
 
   const sensors = useSensors(

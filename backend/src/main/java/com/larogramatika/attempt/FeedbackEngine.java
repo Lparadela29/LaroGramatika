@@ -2,22 +2,20 @@ package com.larogramatika.attempt;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.larogramatika.attempt.AttemptDtos.FeedbackResult;
-import com.larogramatika.attempt.AttemptDtos.Reveal;
 import com.larogramatika.common.ApiException;
 import com.larogramatika.domain.*;
 import com.larogramatika.repository.AcceptedAnswerRepository;
 import com.larogramatika.repository.AttemptRepository;
 import com.larogramatika.repository.ErrorCodeRepository;
-import com.larogramatika.repository.ItemEventRepository;
-import com.larogramatika.settings.SettingsService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 /**
- * Rule-based evaluation core (SRS 5.1). Picks the evaluator for the activity, explains wrong answers with the
- * matched error code (or a general reminder), triggers the scaffold on the 3rd wrong attempt and reveals the
- * answer on the 5th. Deterministic: the same answer to the same item always gets the same result (NFR-R5).
+ * Rule-based evaluation core (MVP). Picks the evaluator for the activity and compares the response with the
+ * item's answer keys on the server. A wrong answer is explained with the matched error code's message (or the
+ * activity's general reminder), and the learner retries the same item. Deterministic: the same answer to the
+ * same item always gets the same result.
  */
 @Service
 public class FeedbackEngine {
@@ -26,21 +24,13 @@ public class FeedbackEngine {
     private final AcceptedAnswerRepository acceptedAnswerRepository;
     private final ErrorCodeRepository errorCodeRepository;
     private final AttemptRepository attemptRepository;
-    private final ItemEventRepository itemEventRepository;
-    private final ScaffoldService scaffoldService;
-    private final SettingsService settings;
 
     public FeedbackEngine(List<AnswerEvaluator> evaluators, AcceptedAnswerRepository acceptedAnswerRepository,
-                          ErrorCodeRepository errorCodeRepository, AttemptRepository attemptRepository,
-                          ItemEventRepository itemEventRepository, ScaffoldService scaffoldService,
-                          SettingsService settings) {
+                          ErrorCodeRepository errorCodeRepository, AttemptRepository attemptRepository) {
         this.evaluators = evaluators;
         this.acceptedAnswerRepository = acceptedAnswerRepository;
         this.errorCodeRepository = errorCodeRepository;
         this.attemptRepository = attemptRepository;
-        this.itemEventRepository = itemEventRepository;
-        this.scaffoldService = scaffoldService;
-        this.settings = settings;
     }
 
     public FeedbackResult evaluate(LevelSession session, Item item, String activityType, JsonNode response) {
@@ -51,7 +41,7 @@ public class FeedbackEngine {
         Evaluation eval = evaluator.evaluate(item, answers, response);
 
         if (eval.correct()) {
-            return new FeedbackResult(true, null, "Tama! Magaling!", null, attemptNo, null, null);
+            return new FeedbackResult(true, null, "Tama! Magaling!", null, attemptNo);
         }
 
         ItemPiece chosen = item.getPieces().stream()
@@ -68,28 +58,6 @@ public class FeedbackEngine {
                 .replace("{choice}", chosenText)
                 .replace("{label}", chosenLabel == null ? "iba" : chosenLabel);
         String errorCode = code == null ? null : code.getCode();
-
-        if (attemptNo >= settings.getInt(SettingsService.REVEAL_ATTEMPT)) {
-            itemEventRepository.save(new ItemEvent(session.getId(), item.getId(), EventType.REVEAL, null));
-            return new FeedbackResult(false, errorCode, message, chosenLabel, attemptNo, null,
-                    buildReveal(item, activityType, answers));
-        }
-        List<Integer> scaffold = null;
-        if (attemptNo == settings.getInt(SettingsService.SCAFFOLD_ATTEMPT)) {
-            scaffold = scaffoldService.createScaffold(session, item, activityType, answers);
-        }
-        return new FeedbackResult(false, errorCode, message, chosenLabel, attemptNo, scaffold, null);
-    }
-
-    private Reveal buildReveal(Item item, String activityType, List<AcceptedAnswer> answers) {
-        AcceptedAnswer first = answers.get(0);
-        if (activityType.startsWith("MAZE_")) {
-            int correctId = first.getArrangement().path("pieceId").asInt();
-            ItemPiece piece = item.getPieces().stream().filter(p -> p.getId() == correctId).findFirst().orElse(null);
-            String text = piece == null ? "" : piece.getText();
-            String label = piece == null || piece.getLabel() == null ? "" : " = " + piece.getLabel();
-            return new Reveal(text + label, first.getExplanation());
-        }
-        return new Reveal(first.getExplanation(), "Ito ang tamang sagot. Basahin ito nang mabuti.");
+        return new FeedbackResult(false, errorCode, message, chosenLabel, attemptNo);
     }
 }

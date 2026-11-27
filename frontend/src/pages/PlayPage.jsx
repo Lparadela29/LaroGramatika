@@ -13,7 +13,7 @@ const CORRECT_PAUSE_MS = 1300;
 
 /**
  * Runs one level session: shows each item, sends answers to the server, and shows the
- * feedback, hints, scaffold and answer reveal that come back (SRS Modules 3–5).
+ * feedback and hints that come back. A wrong answer keeps the learner on the item to retry (MVP).
  */
 export default function PlayPage() {
   const { levelId } = useParams();
@@ -27,13 +27,10 @@ export default function PlayPage() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState(null); // {kind, message, label}
-  const [reveal, setReveal] = useState(null);
   const [hint, setHint] = useState(null); // {text, remaining}
   const [hintsLeft, setHintsLeft] = useState(2);
-  const [removed, setRemoved] = useState([]);
   const [restartKey, setRestartKey] = useState(0);
   const itemStart = useRef(Date.now());
-  const pendingFinish = useRef(null);
 
   const load = useCallback(() => {
     setError('');
@@ -59,7 +56,6 @@ export default function PlayPage() {
 
   // Reset per-item state when the item changes
   useEffect(() => {
-    setRemoved([]);
     setHint(null);
     setHintsLeft(2);
     itemStart.current = Date.now();
@@ -68,12 +64,12 @@ export default function PlayPage() {
   const loadPayload = useMemo(() => {
     if (!isMaze || !item) return null;
     return {
-      pieces: item.pieces.filter((p) => !removed.includes(p.id)),
+      pieces: item.pieces,
       stepMs: session.chaserStepMs,
       playerEmoji: avatarEmoji(user?.avatarCode),
       playerArt: avatarArtUrl(user?.avatarCode),
     };
-    // removed is applied live through 'remove'; only reload on item change or restart
+    // reload only on item change or restart
   }, [item?.itemId, restartKey, isMaze]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const goToResults = (result) => navigate(`/results/${result.sessionId}`, { replace: true, state: { result } });
@@ -102,20 +98,8 @@ export default function PlayPage() {
           setFeedback(null);
           advance(res);
         }, CORRECT_PAUSE_MS);
-      } else if (res.reveal) {
-        pendingFinish.current = res;
-        setReveal(res.reveal);
       } else {
-        if (res.scaffoldRemovePieceIds?.length) {
-          setRemoved((r) => [...r, ...res.scaffoldRemovePieceIds]);
-          mazeRef.current?.send('remove', res.scaffoldRemovePieceIds);
-        }
-        setFeedback({
-          kind: 'wrong',
-          message: res.message,
-          label: res.chosenLabel,
-          scaffold: !!res.scaffoldRemovePieceIds?.length,
-        });
+        setFeedback({ kind: 'wrong', message: res.message, label: res.chosenLabel });
       }
     } catch (err) {
       setFeedback({ kind: 'error', message: errorMessage(err) });
@@ -130,13 +114,6 @@ export default function PlayPage() {
       mazeRef.current?.send('reset-positions');
       mazeRef.current?.send('resume');
     }
-  }
-
-  function closeReveal() {
-    setReveal(null);
-    const res = pendingFinish.current;
-    pendingFinish.current = null;
-    if (res) advance(res);
   }
 
   async function onContact() {
@@ -205,7 +182,7 @@ export default function PlayPage() {
         {isMaze ? (
           <MazeGame ref={mazeRef} loadPayload={loadPayload} onCollect={(id) => submit({ pieceId: id })} onContact={onContact} />
         ) : (
-          <BuildGame activityType={session.activityType} item={item} disabledIds={removed} busy={busy || !!feedback} onSubmit={submit} />
+          <BuildGame activityType={session.activityType} item={item} busy={busy || !!feedback} onSubmit={submit} />
         )}
       </main>
 
@@ -214,7 +191,6 @@ export default function PlayPage() {
           <GuideOwl mood={feedback.kind === 'correct' ? 'celebrating' : 'thinking'}>
             <strong>{feedback.kind === 'correct' ? '✔ ' : ''}{feedback.message}</strong>
             {feedback.label && <div className="chosen-label">Ang napili mo ay: {feedback.label}</div>}
-            {feedback.scaffold && <div className="muted">Tinanggal ko ang ilang pagpipilian para tulungan ka.</div>}
           </GuideOwl>
           {feedback.kind === 'wrong' || feedback.kind === 'error' ? (
             <button className="btn primary" autoFocus onClick={closeFeedback}>Subukan ulit</button>
@@ -231,14 +207,6 @@ export default function PlayPage() {
         </Modal>
       )}
 
-      {reveal && (
-        <Modal onClose={closeReveal}>
-          <h2>Ito ang tamang sagot</h2>
-          <p className="reveal-answer">{reveal.answerText}</p>
-          {reveal.explanation && <p>{reveal.explanation}</p>}
-          <button className="btn primary big" autoFocus onClick={closeReveal}>Susunod →</button>
-        </Modal>
-      )}
     </>
   );
 }

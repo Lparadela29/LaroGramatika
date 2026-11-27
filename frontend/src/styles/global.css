@@ -365,8 +365,6 @@ div.reward-line { display: flex; justify-content: flex-start; }
   padding: var(--s5); width: min(560px, 100%); display: flex; flex-direction: column; gap: var(--s3); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
 }
 .modal > .btn { align-self: flex-end; }
-.modal:has(.reveal-answer) { border-top-color: var(--success); }
-.reveal-answer { font-size: 1.4rem; font-weight: 800; background: var(--success-bg); color: var(--text); border: 2px solid var(--success); padding: var(--s3) var(--s4); border-radius: var(--radius-md); margin: 0; }
 
 /* Build */
 .build { display: flex; flex-direction: column; gap: var(--s4); align-items: stretch; }
