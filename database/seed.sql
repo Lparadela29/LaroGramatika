@@ -536,7 +536,6 @@ INSERT INTO avatar_item (id, code, name, slot, image_url) VALUES (4, 'FACE_FLOWE
 INSERT INTO avatar_item (id, code, name, slot, image_url) VALUES (5, 'BACK_MEDAL', 'Medalya', 'BACK', '🥇');
 INSERT INTO avatar_item (id, code, name, slot, image_url) VALUES (6, 'HAT_CROWN', 'Korona', 'HAT', '👑');
 INSERT INTO avatar_item (id, code, name, slot, image_url) VALUES (7, 'BACK_CAPE', 'Kapa', 'BACK', '🧣');
-INSERT INTO avatar_item (id, code, name, slot, image_url) VALUES (8, 'BACK_BACKPACK', 'Bag', 'BACK', '🎒');
 INSERT INTO avatar_item (id, code, name, slot, image_url) VALUES (9, 'BACK_TOOLBOX', 'Kahon ng Gamit', 'BACK', '🧰');
 INSERT INTO avatar_item (id, code, name, slot, image_url) VALUES (10, 'FACE_MAGNIFIER', 'Lente', 'FACE', '🔍');
 INSERT INTO badge (id, code, name, criteria_text, criteria_rule, avatar_item_id) VALUES (1, 'UNANG_HAKBANG', 'Unang Hakbang', 'Tapusin ang unang antas', '{"type": "FIRST_CLEAR"}'::jsonb, 1);
@@ -546,7 +545,6 @@ INSERT INTO badge (id, code, name, criteria_text, criteria_rule, avatar_item_id)
 INSERT INTO badge (id, code, name, criteria_text, criteria_rule, avatar_item_id) VALUES (5, 'KAMPEON_ISLA_4', 'Kampeon ng Isla 4', 'Tapusin ang lahat ng antas sa Isla 4', '{"type": "CLEAR_ISLAND", "island": 4}'::jsonb, 5);
 INSERT INTO badge (id, code, name, criteria_text, criteria_rule, avatar_item_id) VALUES (6, 'TATLONG_BITUIN', 'Tatlong Bituin', 'Makakuha ng 3 bituin sa isang antas', '{"type": "THREE_STARS"}'::jsonb, 6);
 INSERT INTO badge (id, code, name, criteria_text, criteria_rule, avatar_item_id) VALUES (7, 'KAYA_KO_MAG_ISA', 'Kaya Ko Mag-isa', 'Tapusin ang isang antas nang walang hint', '{"type": "NO_HINT_CLEAR"}'::jsonb, 7);
-INSERT INTO badge (id, code, name, criteria_text, criteria_rule, avatar_item_id) VALUES (8, 'MATIYAGA', 'Matiyaga', 'Ulitin ang isang antas at dagdagan ang bituin', '{"type": "IMPROVE_STARS"}'::jsonb, 8);
 INSERT INTO badge (id, code, name, criteria_text, criteria_rule, avatar_item_id) VALUES (9, 'TAGABUO', 'Tagabuo', 'Makabuo ng 10 tamang tambalang pangungusap', '{"type": "BUILD_COUNT", "count": 10}'::jsonb, 9);
 INSERT INTO badge (id, code, name, criteria_text, criteria_rule, avatar_item_id) VALUES (10, 'DETEKTIB', 'Detektib', 'Tapusin ang lahat ng Detektib ng Pananda', '{"type": "CLEAR_ACTIVITY", "activity": "MAZE_PANANDA"}'::jsonb, 10);
 COMMIT;

@@ -425,7 +425,6 @@ def build_all():
         (5, "BACK_MEDAL", "Medalya", "BACK", "🥇"),
         (6, "HAT_CROWN", "Korona", "HAT", "👑"),
         (7, "BACK_CAPE", "Kapa", "BACK", "🧣"),
-        (8, "BACK_BACKPACK", "Bag", "BACK", "🎒"),
         (9, "BACK_TOOLBOX", "Kahon ng Gamit", "BACK", "🧰"),
         (10, "FACE_MAGNIFIER", "Lente", "FACE", "🔍"),
     ]
@@ -439,7 +438,6 @@ def build_all():
         (5, "KAMPEON_ISLA_4", "Kampeon ng Isla 4", "Tapusin ang lahat ng antas sa Isla 4", {"type": "CLEAR_ISLAND", "island": 4}, 5),
         (6, "TATLONG_BITUIN", "Tatlong Bituin", "Makakuha ng 3 bituin sa isang antas", {"type": "THREE_STARS"}, 6),
         (7, "KAYA_KO_MAG_ISA", "Kaya Ko Mag-isa", "Tapusin ang isang antas nang walang hint", {"type": "NO_HINT_CLEAR"}, 7),
-        (8, "MATIYAGA", "Matiyaga", "Ulitin ang isang antas at dagdagan ang bituin", {"type": "IMPROVE_STARS"}, 8),
         (9, "TAGABUO", "Tagabuo", "Makabuo ng 10 tamang tambalang pangungusap", {"type": "BUILD_COUNT", "count": 10}, 9),
         (10, "DETEKTIB", "Detektib", "Tapusin ang lahat ng Detektib ng Pananda", {"type": "CLEAR_ACTIVITY", "activity": "MAZE_PANANDA"}, 10),
     ]

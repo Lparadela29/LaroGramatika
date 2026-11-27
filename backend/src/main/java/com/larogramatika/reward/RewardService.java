@@ -18,13 +18,12 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Completes a level (SRS 6.1): first-attempt accuracy (revealed = incorrect), stars, best stars kept,
- * cleared status that unlocks the next level or island, and badges. Lives do not affect stars.
+ * Completes a level: first-attempt accuracy, stars (hints only lower 3 to 2), best stars kept, cleared status
+ * that unlocks the next level or island, and badges. Lives do not affect stars.
  */
 @Service
 public class RewardService {
 
-    private static final List<EventType> HELP = List.of(EventType.HINT_1, EventType.HINT_2, EventType.SCAFFOLD, EventType.REVEAL);
     private static final List<EventType> HINTS = List.of(EventType.HINT_1, EventType.HINT_2);
 
     private final AttemptRepository attemptRepository;
@@ -61,12 +60,9 @@ public class RewardService {
         int total = session.getItemIds().size();
         int correctFirst = countCorrectFirst(session);
         double accuracy = total == 0 ? 0 : correctFirst * 100.0 / total;
-        boolean usedHelp = itemEventRepository.existsBySessionIdAndTypeIn(session.getId(), HELP);
         boolean usedHint = itemEventRepository.existsBySessionIdAndTypeIn(session.getId(), HINTS);
-        int stars = starCalculator.calculate(accuracy, usedHelp);
+        int stars = starCalculator.calculate(accuracy, usedHint);
         boolean clearedNow = stars >= 1;
-        boolean playedBefore = levelSessionRepository.countByLearnerIdAndLevelIdAndStatus(
-                learnerId, level.getId(), LevelSession.COMPLETED) > 0;
 
         session.setStatus(LevelSession.COMPLETED);
         session.setEndedAt(LocalDateTime.now());
@@ -86,7 +82,7 @@ public class RewardService {
         levelProgressRepository.saveAndFlush(progress);
 
         List<BadgeDto> newBadges = badgeService.checkAndAward(learnerId,
-                new BadgeContext(clearedNow, usedHint, playedBefore && stars > previousBest));
+                new BadgeContext(clearedNow, usedHint));
         UnlockInfo unlocked = clearedNow && !wasCleared ? progressService.nextUnlocked(learnerId, level.getId()) : null;
 
         return new LevelResult(session.getId(), level.getId(), level.getTitle(), level.getIsland().getId(), stars,

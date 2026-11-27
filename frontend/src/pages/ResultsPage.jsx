@@ -55,12 +55,6 @@ export default function ResultsPage() {
             </div>
           )}
 
-          {result.unlocked && (
-            <div className="notice">
-              🔓 Bukas na: {result.unlocked.islandName ? `Isla — ${result.unlocked.islandName}` : result.unlocked.levelTitle}
-            </div>
-          )}
-
           <div className="row">
             <button className="btn" onClick={() => navigate(`/levels/${result.levelId}/play`)}>Ulitin</button>
             {result.unlocked?.levelId && (

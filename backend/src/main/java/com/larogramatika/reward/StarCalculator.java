@@ -5,7 +5,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * Star rules (SRS 6.1): below 70% = 0 (not cleared); at least 70% = 1; at least 85% = 2;
- * at least 85% with no hints, scaffolds, or reveals = 3. Thresholds are configurable (NFR-M2).
+ * at least 85% with no hints = 3. Lives never affect stars. Thresholds are configurable (system_setting).
  */
 @Component
 public class StarCalculator {
@@ -16,12 +16,12 @@ public class StarCalculator {
         this.settings = settings;
     }
 
-    public int calculate(double accuracy, boolean usedHelp) {
+    public int calculate(double accuracy, boolean usedHints) {
         if (!isCleared(accuracy)) {
             return 0;
         }
         if (accuracy >= settings.getInt(SettingsService.STARS_TWO)) {
-            return usedHelp ? 2 : 3;
+            return usedHints ? 2 : 3;
         }
         return 1;
     }

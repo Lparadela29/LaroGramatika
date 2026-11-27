@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 public class BadgeService {
 
     /** Facts about the level just completed. */
-    public record BadgeContext(boolean cleared, boolean usedHint, boolean improvedStars) {
+    public record BadgeContext(boolean cleared, boolean usedHint) {
     }
 
     private final BadgeRepository badgeRepository;
@@ -96,7 +96,6 @@ public class BadgeService {
             }
             case "THREE_STARS" -> progress.values().stream().anyMatch(p -> p.getBestStars() >= 3);
             case "NO_HINT_CLEAR" -> ctx.cleared() && !ctx.usedHint();
-            case "IMPROVE_STARS" -> ctx.improvedStars();
             case "BUILD_COUNT" -> attemptRepository.countCorrectByLearnerAndActivity(learnerId, "BUILD_TAMBALAN")
                     >= rule.path("count").asInt(10);
             case "CLEAR_ACTIVITY" -> {
