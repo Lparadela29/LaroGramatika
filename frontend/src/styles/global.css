@@ -425,3 +425,13 @@ div.reward-line { display: flex; justify-content: flex-start; }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+.ui-icon { display: inline-block; vertical-align: -0.2em; flex-shrink: 0; }
+
+/* Paragraph builder: 7 slots must still fit one 1080px screen with the pool and button */
+.build:has(.slots.paragraph) { gap: var(--s3); }
+.slots.paragraph { gap: var(--s2); }
+.slots.paragraph .slot { min-height: 78px; padding: 6px var(--s2); gap: var(--s1); }
+.slots.paragraph .slot-empty { font-size: 1.4rem; line-height: 1.2; }
+.slots.paragraph .piece { min-height: 48px; padding-block: 8px; }
+.build:has(.slots.paragraph) .para-title { margin: 0; }
+.topbar .btn.ghost { white-space: nowrap; flex-shrink: 0; padding-inline: var(--s3); }

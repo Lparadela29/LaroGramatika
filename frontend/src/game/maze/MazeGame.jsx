@@ -120,10 +120,10 @@ const MazeGame = forwardRef(function MazeGame({ loadPayload, onCollect, onContac
       <div ref={hostRef} className="maze-canvas" />
       <p className="maze-help">Gamitin ang arrow keys o ang mga button para gumalaw.</p>
       <div className="dpad" aria-label="Mga kontrol">
-        {pad('up', '▲')}
-        {pad('left', '◀')}
-        {pad('right', '▶')}
-        {pad('down', '▼')}
+        {pad('up', '▲︎')}
+        {pad('left', '◀︎')}
+        {pad('right', '▶︎')}
+        {pad('down', '▼︎')}
       </div>
     </div>
   );

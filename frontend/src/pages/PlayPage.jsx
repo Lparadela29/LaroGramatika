@@ -5,7 +5,7 @@ import { errorMessage } from '../api/client.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { ErrorBox, GuideOwl, Lives, Loading, Modal, TopBar } from '../components/ui.jsx';
 import { avatarEmoji } from '../components/avatars.js';
-import { avatarArtUrl } from '../components/Art.jsx';
+import { avatarArtUrl, UiIcon } from '../components/Art.jsx';
 import MazeGame from '../game/maze/MazeGame.jsx';
 import BuildGame from '../game/build/BuildGame.jsx';
 
@@ -171,7 +171,7 @@ export default function PlayPage() {
           <span className="progress">Tanong {index + 1} sa {session.items.length}</span>
           {isMaze && <Lives lives={lives} max={session.maxLives} />}
           <button className="btn hint-btn" onClick={askHint} disabled={hintsLeft <= 0 || !!feedback}>
-            💡 Hint ({hintsLeft})
+            <UiIcon name="hint" /> Hint ({hintsLeft})
           </button>
         </div>
         <div className="prompt card">
@@ -189,7 +189,7 @@ export default function PlayPage() {
       {feedback && (
         <div className={`feedback ${feedback.kind}`} role="status">
           <GuideOwl mood={feedback.kind === 'correct' ? 'celebrating' : 'thinking'}>
-            <strong>{feedback.kind === 'correct' ? '✔ ' : ''}{feedback.message}</strong>
+            <strong>{feedback.kind === 'correct' ? '✓ ' : ''}{feedback.message}</strong>
             {feedback.label && <div className="chosen-label">Ang napili mo ay: {feedback.label}</div>}
           </GuideOwl>
           {feedback.kind === 'wrong' || feedback.kind === 'error' ? (
@@ -202,7 +202,7 @@ export default function PlayPage() {
 
       {hint && (
         <Modal onClose={closeHint}>
-          <GuideOwl>💡 {hint.text}</GuideOwl>
+          <GuideOwl><UiIcon name="hint" /> {hint.text}</GuideOwl>
           <button className="btn primary" autoFocus onClick={closeHint}>Salamat!</button>
         </Modal>
       )}

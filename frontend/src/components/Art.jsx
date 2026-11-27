@@ -117,3 +117,8 @@ export function BadgeIcon({ code, earned = true, size = 72 }) {
 export function ActivityIcon({ type, locked }) {
   return <Img className="activity-icon" src={locked ? lockUrl : glob.icons[ACTIVITY_ICON[type] || 'maze']} />;
 }
+
+/** Small interface icon from assets/art/icons (e.g. "hint", "settings"), sized to the surrounding text. */
+export function UiIcon({ name, size = '1.25em' }) {
+  return <img className="ui-icon" src={glob.icons[name]} alt="" draggable="false" style={{ width: size, height: size }} />;
+}

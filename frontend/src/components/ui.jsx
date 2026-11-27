@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
-import { Avatar, BadgeIcon, Logo, Mascot } from './Art.jsx';
+import { Avatar, BadgeIcon, Logo, Mascot, UiIcon } from './Art.jsx';
 
 export function GuideOwl({ children, mood = 'happy' }) {
   return (
@@ -55,12 +55,12 @@ export function TopBar({ back, title }) {
         {title && <h1 className="topbar-title">{title}</h1>}
       </div>
       <nav className="topbar-right">
-        <Link className="icon-link" to="/badges" title="Mga Badge"><BadgeIcon code="TATLONG_BITUIN" size={34} /></Link>
+        <Link className="icon-link" to="/badges" title="Mga Badge" aria-label="Mga Badge"><BadgeIcon code="TATLONG_BITUIN" size={34} /></Link>
         <Link className="icon-link" to="/avatar" title="Aking Avatar">
           <Avatar code={user?.avatarCode} className="avatar-sm" />
           <span className="nick">{user?.nickname}</span>
         </Link>
-        <Link className="icon-link" to="/settings" title="Settings">⚙️</Link>
+        <Link className="icon-link" to="/settings" title="Settings" aria-label="Settings"><UiIcon name="settings" size="32px" /></Link>
       </nav>
     </header>
   );
