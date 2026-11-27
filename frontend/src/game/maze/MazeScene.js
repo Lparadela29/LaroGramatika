@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { MAZE_LAYOUTS } from './mazeLayouts.js';
+import { MAZE_LAYOUT } from './mazeLayouts.js';
 import ghostUrl from '../../assets/art/sprites/ghost.svg';
 
 export const CELL = 64;
@@ -19,7 +19,7 @@ const CHUNK_COLORS = [0xff8a5c, 0x3fd3c4, 0xffd24a, 0x5fdc8f, 0xb99bff];
  * Chasers move slowly on the grid; touching one costs a life. The scene never knows the answer:
  * it only reports which chunk was collected, and React asks the server.
  *
- * Bus events in:  load {pieces, layoutIndex, stepMs, playerEmoji}, pause, resume, reset-positions,
+ * Bus events in:  load {pieces, stepMs, playerEmoji, playerArt}, pause, resume, reset-positions,
  *                 remove [pieceIds], dir 'up'|'down'|'left'|'right'|null
  * Bus events out: ready, collect pieceId, contact
  */
@@ -30,6 +30,8 @@ export default class MazeScene extends Phaser.Scene {
 
   preload() {
     this.load.svg('ghost', ghostUrl, { width: 96, height: 96 });
+    const art = this.registry.get('playerArt');
+    if (art) this.load.svg(`player:${art}`, art, { width: 104, height: 104 });
   }
 
   create() {
@@ -37,19 +39,7 @@ export default class MazeScene extends Phaser.Scene {
     this.paused = true;
     this.objects = [];
     this.touchDir = null;
-    this.swipeDir = null;
-    
-
-    this.input.on('pointerdown', (p) => (this.swipeStart = { x: p.x, y: p.y }));
-    this.input.on('pointerup', (p) => {
-      if (!this.swipeStart) return;
-      const dx = p.x - this.swipeStart.x;
-      const dy = p.y - this.swipeStart.y;
-      if (Math.max(Math.abs(dx), Math.abs(dy)) > 24) {
-        this.swipeDir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
-      }
-      this.swipeStart = null;
-    });
+    if (import.meta.env.DEV) window.__lgMaze = this; // dev-only hook for automated browser tests
 
     const on = (evt, fn) => {
       this.bus.on(evt, fn, this);
@@ -75,14 +65,14 @@ export default class MazeScene extends Phaser.Scene {
     this.tweens.pauseAll();
   }
 
-  loadItem({ pieces, layoutIndex = 0, stepMs = 650, playerEmoji = '🙂', playerArt = null }) {
+  loadItem({ pieces, stepMs = 650, playerEmoji = '🙂', playerArt = null }) {
     this.tweens.killAll();
     this.tweens.resumeAll();
     this.objects.forEach((o) => o.destroy());
     this.objects = [];
     if (this.chaserTimer) this.chaserTimer.remove();
 
-    this.layout = MAZE_LAYOUTS[layoutIndex % MAZE_LAYOUTS.length];
+    this.layout = MAZE_LAYOUT;
     this.chaserStarts = [];
     const spots = [];
     this.layout.forEach((row, y) =>
@@ -184,7 +174,6 @@ export default class MazeScene extends Phaser.Scene {
       Object.assign(c, this.chaserStarts[i]);
       this.place(c.sprite, c);
     });
-    this.swipeDir = null;
     this.invulnerableUntil = this.time.now + 1500;
   }
 
@@ -204,9 +193,9 @@ export default class MazeScene extends Phaser.Scene {
     return this.layout[y]?.[x] !== undefined && this.layout[y][x] !== '#';
   }
 
-    /** Direction from the keyboard or buttons (sent by React through 'dir'), else the last swipe. */
+  /** Direction held on the keyboard arrows or the on-screen buttons (sent by React through 'dir'). */
   heldDir() {
-    return this.touchDir || this.swipeDir;
+    return this.touchDir;
   }
 
   update() {
@@ -225,10 +214,7 @@ export default class MazeScene extends Phaser.Scene {
     const [dx, dy] = DIRS[dir];
     const nx = this.player.x + dx;
     const ny = this.player.y + dy;
-    if (!this.isOpen(nx, ny)) {
-      if (dir === this.swipeDir) this.swipeDir = null;
-      return;
-    }
+    if (!this.isOpen(nx, ny)) return;
     this.player.moving = true;
     this.player.x = nx;
     this.player.y = ny;

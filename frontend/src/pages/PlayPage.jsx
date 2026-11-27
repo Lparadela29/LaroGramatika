@@ -69,7 +69,6 @@ export default function PlayPage() {
     if (!isMaze || !item) return null;
     return {
       pieces: item.pieces.filter((p) => !removed.includes(p.id)),
-      layoutIndex: index,
       stepMs: session.chaserStepMs,
       playerEmoji: avatarEmoji(user?.avatarCode),
       playerArt: avatarArtUrl(user?.avatarCode),

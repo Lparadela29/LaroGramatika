@@ -31,6 +31,7 @@ const MazeGame = forwardRef(function MazeGame({ loadPayload, onCollect, onContac
       input: { keyboard: false }, // keys are handled below on the whole window
     });
     game.registry.set('bus', bus);
+    game.registry.set('playerArt', loadPayload?.playerArt || null); // preloaded so the avatar shows from the first frame
     bus.on('ready', () => {
       readyRef.current = true;
       if (pendingLoad.current) bus.emit('load', pendingLoad.current);
@@ -50,11 +51,10 @@ const MazeGame = forwardRef(function MazeGame({ loadPayload, onCollect, onContac
     };
   }, []);
 
-  // Arrow keys and W/A/S/D anywhere on the page; no need to click the maze first
+  // Arrow keys anywhere on the page; no need to click the maze first
   useEffect(() => {
     const KEY_DIR = {
       ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
-      w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right',
     };
     const held = [];
     const onDown = (e) => {
@@ -118,7 +118,7 @@ const MazeGame = forwardRef(function MazeGame({ loadPayload, onCollect, onContac
   return (
     <div className="maze-wrap">
       <div ref={hostRef} className="maze-canvas" />
-      <p className="maze-help">Gamitin ang arrow keys, W A S D, o ang mga button para gumalaw.</p>
+      <p className="maze-help">Gamitin ang arrow keys o ang mga button para gumalaw.</p>
       <div className="dpad" aria-label="Mga kontrol">
         {pad('up', '▲')}
         {pad('left', '◀')}
