@@ -86,14 +86,20 @@ ERROR_CODES = [
      "Hindi tama ang pagkakasunod-sunod ng mga pangyayari.", False),
     ("GENERAL_BUILD_TALATA", "BUILD_TALATA",
      "Ayusin ang mga pangyayari mula sa una hanggang sa huli, at gamitin ang angkop na pananda.", True),
+    ("SUGNAY_BAHAGI_SWAP", "BUILD_SUGNAY",
+     "Ang '{choice}' ay {label}. Sa bawat sugnay, ilagay ang PANAGURI sa unang kahon at ang SIMUNO sa ikalawang kahon.", False),
+    ("SUGNAY_WRONG_PAIR", "BUILD_SUGNAY",
+     "Basahin ang bawat sugnay. Bagay ba ang simuno sa panaguri? Itanong: sino o ano ang gumawa nito?", False),
+    ("GENERAL_BUILD_SUGNAY", "BUILD_SUGNAY",
+     "Ang bawat sugnay ay may PANAGURI at SIMUNO. Ilagay ang tamang bahagi sa bawat kahon.", True),
 ]
 
 # ---------------------------------------------------------------- islands and levels
 ISLANDS = [
     (1, 1, "Isla ng Bahagi", "Unang Markahan"),
     (2, 2, "Isla ng Sugnay", "Ikalawang Markahan"),
-    (3, 3, "Isla ng Tambalan", "Ikatlong Markahan"),
-    (4, 4, "Isla ng Talata", "Ikaapat na Markahan"),
+    (3, 3, "Isla ng Pananda", "Ikatlong Markahan"),
+    (4, 4, "Isla ng Tambalan", "Ikaapat na Markahan"),
 ]
 
 # id, island, order, title, activity, competency, items_per_session, intro (| separates screens), worked example
@@ -102,7 +108,7 @@ LEVELS = [
      "Ang SIMUNO ang pinag-uusapan sa pangungusap.|Ang PANAGURI ang nagsasabi tungkol sa simuno.",
      {"sentence": "Ang mga bata ay naglalaro sa parke.", "highlight": "Ang mga bata", "label": "SIMUNO",
       "explain": "Sila ang pinag-uusapan sa pangungusap."}),
-    (2, 1, 2, "Detektib ng Pananda I", "MAZE_PANANDA", "Pananda sa paglilista/paglalarawan at pagkakasunod-sunod", 10,
+    (2, 3, 1, "Detektib ng Pananda I", "MAZE_PANANDA", "Pananda sa paglilista/paglalarawan at pagkakasunod-sunod", 10,
      "May mga salitang tumutulong sa atin na sundan ang teksto.|Ang 'Una,' 'Pagkatapos,' at 'Sa wakas' ay nagsasabi ng pagkakasunod-sunod.",
      {"sentence": "Una, naghilamos ako. Pagkatapos, kumain ako.", "highlight": "Pagkatapos", "label": "PAGKAKASUNOD-SUNOD",
       "explain": "Sinasabi nito kung ano ang sumunod na nangyari."}),
@@ -110,27 +116,27 @@ LEVELS = [
      "Ang SUGNAY ay may simuno at panaguri.|Ang MALAYANG SUGNAY ay kayang tumayo nang mag-isa bilang pangungusap.",
      {"sentence": "Naglaro si Ana, at kumain si Ben.", "highlight": "Naglaro si Ana", "label": "MALAYANG SUGNAY",
       "explain": "Buo ang diwa nito at walang kasamang pangatnig."}),
-    (4, 2, 2, "Detektib ng Pananda II", "MAZE_PANANDA", "Pananda sa paglilista/paglalarawan at pagkakasunod-sunod", 10,
+    (4, 3, 2, "Detektib ng Pananda II", "MAZE_PANANDA", "Pananda sa paglilista/paglalarawan at pagkakasunod-sunod", 10,
      "Gamitin ang tamang pananda para sundan ang kuwento.|Ang 'tulad ng' at 'Halimbawa' ay ginagamit sa paglilista at paglalarawan.",
      {"sentence": "Maraming prutas sa palengke, tulad ng mangga at saging.", "highlight": "tulad ng",
       "label": "PAGLILISTA", "explain": "Ipinakikilala nito ang mga halimbawang inililista."}),
-    (5, 3, 1, "Hanapin ang Tambalan", "MAZE_TAMBALAN", "Pagtukoy sa tambalang pangungusap at pangatnig", 10,
+    (5, 2, 2, "Hanapin ang Tambalan", "MAZE_TAMBALAN", "Pagtukoy sa tambalang pangungusap at pangatnig", 10,
      "Ang TAMBALANG PANGUNGUSAP ay may dalawang malayang sugnay.|Pinagdurugtong sila ng PANGATNIG tulad ng at, pero, o, at kaya.",
      {"sentence": "Nagluto si Nanay, at naghugas si Tatay.", "highlight": "at", "label": "PANGATNIG",
       "explain": "Ito ang nagdudugtong sa dalawang sugnay."}),
-    (6, 3, 2, "Detektib ng Pananda III", "MAZE_PANANDA", "Pananda sa paglilista/paglalarawan at pagkakasunod-sunod", 10,
+    (6, 3, 3, "Detektib ng Pananda III", "MAZE_PANANDA", "Pananda sa paglilista/paglalarawan at pagkakasunod-sunod", 10,
      "Mas mahahaba na ang mga teksto rito.|Gamitin ang 'Sumunod' at 'Bukod dito' kung kailangan.",
      {"sentence": "Masarap ang prutas. Bukod dito, masustansiya rin ito.", "highlight": "Bukod dito",
       "label": "PAGLILISTA", "explain": "Nagdaragdag ito ng isa pang katangian."}),
-    (7, 3, 3, "Buuin ang Tambalan", "BUILD_TAMBALAN", "Pagbuo ng tambalang pangungusap (may gabay)", 10,
+    (7, 4, 1, "Buuin ang Tambalan", "BUILD_TAMBALAN", "Pagbuo ng tambalang pangungusap (may gabay)", 10,
      "Ngayon, ikaw na ang bubuo ng tambalang pangungusap!|Pagdugtungin ang dalawang sugnay gamit ang tamang pangatnig.",
      {"sentence": "Umulan nang malakas, kaya nabasa ang mga damit.", "highlight": "kaya", "label": "PANGATNIG",
       "explain": "Ang 'kaya' ay nagpapakita ng bunga ng nangyari."}),
-    (8, 4, 1, "Hanapin ang Tambalan II", "MAZE_TAMBALAN", "Pagtukoy sa tambalang pangungusap at pangatnig", 10,
+    (8, 4, 2, "Hanapin ang Tambalan II", "MAZE_TAMBALAN", "Pagtukoy sa tambalang pangungusap at pangatnig", 10,
      "Balikan natin ang tambalang pangungusap.|Hanapin ang pangatnig o ang pangungusap na may dalawang sugnay.",
      {"sentence": "Gusto mo ba ng tinapay, o gusto mo ng kanin?", "highlight": "o", "label": "PANGATNIG",
       "explain": "Ang 'o' ay ginagamit sa pagpili."}),
-    (9, 4, 2, "Detektib ng Pananda IV", "MAZE_PANANDA", "Pananda sa paglilista, pagkakasunod-sunod, at pagpapaliwanag", 10,
+    (9, 3, 4, "Detektib ng Pananda IV", "MAZE_PANANDA", "Pananda sa paglilista, pagkakasunod-sunod, at pagpapaliwanag", 10,
      "May bagong pananda: para sa PAGPAPALIWANAG.|Ang 'Dahil dito,' 'Kaya naman,' at 'sapagkat' ay nagsasabi ng dahilan o bunga.",
      {"sentence": "Umulan nang malakas. Dahil dito, binaha ang kalye.", "highlight": "Dahil dito",
       "label": "PAGPAPALIWANAG", "explain": "Ipinakikita nito ang bunga ng nangyari."}),
@@ -138,8 +144,8 @@ LEVELS = [
      "Wala nang nakalagay na sugnay. Ikaw ang bahala!|Pumili ng dalawang magkaugnay na sugnay at ng tamang pangatnig.",
      {"sentence": "Nagutom si Nilo, kaya kumain siya ng tinapay.", "highlight": "kaya", "label": "PANGATNIG",
       "explain": "Ang pagkain ay bunga ng pagkagutom."}),
-    (11, 4, 4, "Huling Hamon: Bumuo ng Talata", "BUILD_TALATA", "Pagbuo ng maikling talata gamit ang tambalang pangungusap", 3,
-     "Ito na ang huling hamon!|Ayusin ang mga tambalang pangungusap at mga pananda para makabuo ng talata.",
+    (11, 4, 4, "Huling Hamon: Bumuo ng Talata", "BUILD_TALATA", "Pagbuo ng maikling talata gamit ang tambalang pangungusap", 7,
+     "Ito na ang huling hamon! Bubuo ka ng sarili mong talata.|Una, bubuo ka ng mga SUGNAY mula sa PANAGURI at SIMUNO.|Pagkatapos, pagdudugtungin mo ang dalawang sugnay gamit ang PANGATNIG para maging TAMBALANG PANGUNGUSAP.|Sa wakas, aayusin mo ang mga tambalang pangungusap ayon sa pagkakasunod-sunod ng kuwento para maging TALATA.",
      {"sentence": "Una, nagwalis si Ate, at nagdilig si Kuya.", "highlight": "Una", "label": "PAGKAKASUNOD-SUNOD",
       "explain": "Ang 'Una' ay para sa unang pangyayari sa talata."}),
 ]
@@ -322,6 +328,36 @@ PARAGRAPHS = [
       "naghugas kami ng kamay, at umupo kami sa lilim."], "at", "mabilis tumakbo ang kabayo sa karera."),
 ]
 
+# Staged final challenge (level 11). One story per session, 7 steps:
+#   for each of 3 sentences: (a) build 2 sugnay from panaguri + simuno, (b) join them with a pangatnig;
+#   then (c) arrange the 3 tambalang pangungusap into a paragraph in story order (no pananda: the focus is
+#   on tambalang pangungusap).
+# Sentence: (pangatnig, (panaguri1, simuno1), (panaguri2, simuno2), simuno can be swapped, fragment distractor)
+# Pieces are lowercase (except names) so capital letters don't give the answer away.
+STORIES = [
+    ("Ang Aming Paglilinis ng Bakuran", [
+        ("at", ("kumuha ng walis", "si Ate"), ("kumuha ng kalaykay", "si Kuya"), True, "ng walis"),
+        ("kaya", ("nagwalis ng mga dahon", "ang magkapatid"), ("luminis", "ang aming bakuran"), False, "ng mga dahon"),
+        ("pero", ("napagod", "ang magkapatid"), ("natuwa", "si Nanay"), True, "nang husto"),
+    ], "lumangoy ang mga isda, at sumisid ang mga pawikan."),
+    ("Ang Paghahanda sa Paaralan", [
+        ("at", ("naligo", "si Lito"), ("nagluto ng almusal", "si Nanay"), True, "ng almusal"),
+        ("pero", ("malakas", "ang ulan"), ("may dalang payong", "si Lito"), False, "ng payong"),
+        ("kaya", ("tumunog", "ang kampana"), ("pumasok sa silid-aralan", "ang mga bata"), False, "sa silid-aralan"),
+    ], "mabilis tumakbo ang kabayo, at malakas humiyaw ang mga tao."),
+    ("Ang Pagtatanim sa Hardin", [
+        ("at", ("naghukay ng lupa", "si Tatay"), ("nagdala ng mga buto", "si Ana"), True, "ng lupa"),
+        ("kaya", ("tuyo", "ang lupa"), ("nagbuhos ng tubig", "si Ana"), False, "ng tubig"),
+        ("kaya", ("sumikat", "ang araw"), ("tumubo", "ang maliliit na halaman"), False, "sa hardin"),
+    ], "masarap ang pansit sa kaarawan ni Lola, at maraming bisita."),
+]
+SUGNAY_H1 = "Ang SIMUNO ang pinag-uusapan. Madalas itong may 'ang' o 'si' sa unahan."
+SUGNAY_H2 = "Ang PANAGURI ang nagsasabi tungkol sa simuno. Itanong: ano ang ginawa o ano ang katangian ng simuno?"
+
+
+def cap(text):
+    return text[:1].upper() + text[1:]
+
 
 def build_all():
     lines = ["-- AUTO-GENERATED by database/tools/generate_seed.py. Do not edit by hand.", "BEGIN;"]
@@ -419,6 +455,61 @@ def build_all():
         add_answer(iid, arrangement, "Una, " + sentences[0] + " Pagkatapos, " + sentences[1].replace("___", missing)
                    + " Sa wakas, " + sentences[2])
         add_hints(iid, "Ano ang unang nangyari sa kuwento?", "Ang 'Sa wakas' ay para sa huling pangyayari.")
+        # Replaced by the staged challenge below; kept (inactive) so past answers still point to real items.
+        lines.append(f"UPDATE item SET is_active = FALSE WHERE id = {iid};")
+
+    # Level 11: staged final challenge (sugnay -> tambalang pangungusap -> talata)
+    for set_no, (title, sentences, off_topic) in enumerate(STORIES, start=1):
+        step = 0
+        built = []
+        for marker, (p1, s1), (p2, s2), swappable, fragment in sentences:
+            # (a) Build two sugnay from panaguri + simuno
+            step += 1
+            iid = add_item(11, "BUILD_SUGNAY", f"Hakbang {step} ng 7: Bumuo ng dalawang sugnay mula sa panaguri at simuno.",
+                           {"set": set_no, "step": step, "title": title})
+            pp1 = add_piece(iid, p1, "CHUNK", "PANAGURI")
+            ss1 = add_piece(iid, s1, "CHUNK", "SIMUNO")
+            pp2 = add_piece(iid, p2, "CHUNK", "PANAGURI")
+            ss2 = add_piece(iid, s2, "CHUNK", "SIMUNO")
+            add_piece(iid, fragment, "CHUNK", "BAHAGI LANG", "SUGNAY_INCOMPLETE")
+            add_answer(iid, {"sugnay": [{"panaguri": pp1, "simuno": ss1}, {"panaguri": pp2, "simuno": ss2}]},
+                       f"{cap(p1)} {s1}. {cap(p2)} {s2}.")
+            if swappable:
+                add_answer(iid, {"sugnay": [{"panaguri": pp1, "simuno": ss2}, {"panaguri": pp2, "simuno": ss1}]},
+                           f"{cap(p1)} {s2}. {cap(p2)} {s1}.")
+            add_hints(iid, SUGNAY_H1, SUGNAY_H2)
+
+            # (b) Join the two sugnay with a pangatnig
+            step += 1
+            clause1, clause2 = f"{p1} {s1}", f"{p2} {s2}"
+            iid = add_item(11, "BUILD_TAMBALAN", f"Hakbang {step} ng 7: Pagdugtungin ang dalawang sugnay gamit ang angkop na pangatnig.",
+                           {"set": set_no, "step": step, "title": title, "guided": False})
+            c1 = add_piece(iid, clause1, "CLAUSE", "MALAYANG SUGNAY")
+            c2 = add_piece(iid, clause2, "CLAUSE", "MALAYANG SUGNAY")
+            marker_ids = {m: add_piece(iid, m, "MARKER", "PANGATNIG") for m in MARKERS}
+            add_answer(iid, {"clause1": c1, "marker": marker_ids[marker], "clause2": c2},
+                       f"{cap(clause1)}, {marker} {clause2}.")
+            if marker != "kaya":  # with 'kaya' the cause must come first
+                add_answer(iid, {"clause1": c2, "marker": marker_ids[marker], "clause2": c1},
+                           f"{cap(clause2)}, {marker} {clause1}.")
+            add_hints(iid, "Anong pangatnig ang nagpapakita ng ugnayan ng dalawang sugnay?", REL_HINT2[marker])
+            built.append(f"{clause1}, {marker} {clause2}.")
+
+        # (c) Arrange the three tambalang pangungusap into a paragraph
+        step += 1
+        iid = add_item(11, "BUILD_TALATA", "Hakbang 7 ng 7: Ayusin ang mga tambalang pangungusap para makabuo ng talata.",
+                       {"set": set_no, "step": step, "title": title, "sentencesOnly": True})
+        sids = [add_piece(iid, sentence, "SENTENCE", "TAMBALANG PANGUNGUSAP") for sentence in built]
+        off = add_piece(iid, off_topic, "SENTENCE", "HINDI KASAMA SA KUWENTO", "TALATA_OFF_TOPIC")
+        # No pananda in the final challenge. Their piece ids stay reserved so every later id matches
+        # databases that already ran migration 002.
+        for _ in PARA_MARKERS:
+            nid("piece")
+        add_answer(iid, {"rows": [{"sentence": sids[0]}, {"sentence": sids[1]}, {"sentence": sids[2]}],
+                         "offTopic": off},
+                   " ".join(cap(b) for b in built))
+        add_hints(iid, "Ano ang unang nangyari sa kuwento?",
+                  "Basahin ang bawat tambalang pangungusap. Alin ang nangyari sa simula, sa gitna, at sa huli?")
 
     # Avatar items and badges
     avatar_items = [

@@ -267,7 +267,16 @@ export default function PlayPage() {
         ) : (
           // Locked while an answer is being checked, so pieces can't move before the feedback appears
           <div className={busy ? 'build-locked' : undefined} aria-busy={busy}>
-            <BuildGame activityType={session.activityType} item={item} disabledIds={removed} busy={busy || !!feedback} onSubmit={submit} />
+            {/* Each item's own type: the final challenge mixes sugnay, tambalan and talata steps.
+                key: remount per item so a step never starts with the previous step's pieces. */}
+            <BuildGame
+              key={item.itemId}
+              activityType={item.itemType || session.activityType}
+              item={item}
+              disabledIds={removed}
+              busy={busy || !!feedback}
+              onSubmit={submit}
+            />
           </div>
         )}
       </main>

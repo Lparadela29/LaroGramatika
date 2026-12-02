@@ -20,9 +20,9 @@ LaroGramatika is a web app where Grade 3 learners practice Filipino sentence str
 | Module | What it does |
 |---|---|
 | 1. Account | Create an account (nickname, password, avatar), sign in, lockout after 5 failed tries, optional parent email (verified by link) for password reset, account settings |
-| 2. Islands and levels | 4 islands (one per grading period), 11 levels; levels unlock in order and an island unlocks when every level of the previous island is cleared; short lesson screens and a worked example before each level |
+| 2. Islands and levels | 4 islands (one per grading period), 11 levels, building toward the tambalang pangungusap: Bahagi (simuno at panaguri) → Sugnay → Pananda → Tambalan (building compound sentences, ending with a short paragraph); levels unlock in order and an island unlocks when every level of the previous island is cleared; short lesson screens and a worked example before each level |
 | 3. Maze-chase | Phaser game: walk to the chunk that answers the question while slow chasers roam; lives start at 3, +1 per correct item (max 5); touching a chaser costs a life; at 0 the item restarts |
-| 4. Construction | Drag-and-drop (or tap-to-place) compound sentences and short paragraphs with automatic punctuation |
+| 4. Construction | Drag-and-drop (or tap-to-place) compound sentences and short paragraphs with automatic punctuation. The final challenge (Huling Hamon) is the measurable goal: in 7 steps the learner builds sugnay from panaguri and simuno, joins them with a pangatnig into tambalang pangungusap, then arranges those into a talata with pananda |
 | 5. Feedback and help | Feedback on every answer explaining the mistake, 2 hints per item, automatic scaffold on the 3rd wrong try, answer shown on the 5th |
 | 6. Rewards | 0–3 stars per level (first-try accuracy, help used), best stars kept, 10 badges that unlock avatar items |
 
@@ -41,6 +41,7 @@ larogramatika/
 ├── database/
 │   ├── schema.sql            # 18 tables
 │   ├── seed.sql              # settings, islands, levels, 59 items, hints, badges (generated)
+│   ├── migrations/           # changes for a database that already has data
 │   └── tools/generate_seed.py
 ├── backend/                  # Spring Boot API
 │   └── src/main/java/com/larogramatika/
@@ -65,7 +66,7 @@ larogramatika/
 2. Open **SQL Editor**, paste and run `database/schema.sql`, then `database/seed.sql`.
 3. In **Project Settings → Database**, copy the host, port, and password for the JDBC URL.
 
-To change level content, edit `database/tools/generate_seed.py`, run `python database/tools/generate_seed.py`, and re-run the seed on a fresh database.
+To change level content, edit `database/tools/generate_seed.py`, run `python database/tools/generate_seed.py`, and re-run the seed on a fresh database. For a database that already has learners, run the files in `database/migrations/` instead (in order) so progress is kept.
 
 ### 2. Back end
 

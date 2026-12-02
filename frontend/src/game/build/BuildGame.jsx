@@ -11,7 +11,7 @@ const ROLE_CLASS = { CLAUSE: 'clause', MARKER: 'marker', SENTENCE: 'sentence', C
  * tap a piece to put it in the first empty matching slot; tap a placed piece to take it back.
  */
 export default function BuildGame({ activityType, item, disabledIds, busy, onSubmit }) {
-  const slots = useMemo(() => slotsFor(activityType), [activityType]);
+  const slots = useMemo(() => slotsFor(activityType, item.content), [activityType, item.content]);
   const lockedSlot = item.content?.guided && item.content?.preplacedClauseId ? 'clause1' : null;
   const initial = () => (lockedSlot ? { clause1: item.content.preplacedClauseId } : {});
   const [placed, setPlaced] = useState(initial);
@@ -64,15 +64,17 @@ export default function BuildGame({ activityType, item, disabledIds, busy, onSub
   }
 
   const preview = previewText(activityType, placed, textOf);
-  const isParagraph = activityType === 'BUILD_TALATA';
+  const layout = activityType === 'BUILD_TALATA'
+    ? `paragraph${item.content?.sentencesOnly ? ' sentences-only' : ''}`
+    : activityType === 'BUILD_SUGNAY' ? 'sugnay' : 'sentence';
 
   return (
     <DndContext sensors={sensors} onDragEnd={onDragEnd}>
       <div className="build">
-        {isParagraph && item.content?.title && <h3 className="para-title">{item.content.title}</h3>}
+        {item.content?.title && <h3 className="para-title">{item.content.title}</h3>}
         {item.content?.hint && <p className="build-hint">{item.content.hint}</p>}
 
-        <div className={`slots ${isParagraph ? 'paragraph' : 'sentence'}`}>
+        <div className={`slots ${layout}`}>
           {slots.map((s) => (
             <Slot key={s.key} slot={s} piece={pieceById[placed[s.key]]} locked={s.key === lockedSlot} onTap={takeBack} />
           ))}

@@ -32,6 +32,9 @@ public class ParagraphEvaluator implements AnswerEvaluator {
             }
         }
         for (int i = 0; i < expRows.size(); i++) {
+            if (!expRows.get(i).has("marker")) {
+                continue; // final challenge: sentences only, no pananda
+            }
             int got = i < rows.size() ? rows.get(i).path("marker").asInt(-1) : -1;
             if (got != expRows.get(i).path("marker").asInt()) {
                 return Evaluation.wrong("TALATA_MARKER_POSITION", got);
@@ -42,6 +45,11 @@ public class ParagraphEvaluator implements AnswerEvaluator {
             if (got != expRows.get(i).path("sentence").asInt()) {
                 return Evaluation.wrong("TALATA_ORDER", got);
             }
+        }
+        // Only older paragraph items have a blank pangatnig to fill; in the staged final challenge the
+        // learner has already built every sentence.
+        if (!expected.has("missing")) {
+            return Evaluation.right();
         }
         int missing = response.path("missing").asInt(-1);
         if (missing != expected.path("missing").asInt()) {

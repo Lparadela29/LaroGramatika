@@ -33,18 +33,43 @@ public class ItemSelectionService {
                 .orElseGet(() -> new LevelProgress(learnerId, level.getId()));
         Set<Integer> lastSet = new HashSet<>(progress.getLastItemIds());
 
-        List<Item> unused = pool.stream().filter(i -> !lastSet.contains(i.getId())).toList();
         List<Item> chosen;
-        if (unused.size() >= count) {
-            chosen = new ArrayList<>(unused);
+        if (pool.stream().anyMatch(ItemSelectionService::isStaged)) {
+            chosen = pickStagedSet(pool, lastSet);
         } else {
-            chosen = new ArrayList<>(pool);
+            List<Item> unused = pool.stream().filter(i -> !lastSet.contains(i.getId())).toList();
+            chosen = new ArrayList<>(unused.size() >= count ? unused : pool);
+            Collections.shuffle(chosen);
+            chosen = new ArrayList<>(chosen.subList(0, count));
         }
-        Collections.shuffle(chosen);
-        chosen = new ArrayList<>(chosen.subList(0, count));
 
         progress.setLastItemIds(chosen.stream().map(Item::getId).toList());
         levelProgressRepository.save(progress);
         return chosen;
+    }
+
+    /** Items that belong to a step-by-step set (content {"set": n, "step": k}), e.g. the final challenge. */
+    private static boolean isStaged(Item item) {
+        return item.getContent() != null && item.getContent().has("set") && item.getContent().has("step");
+    }
+
+    /**
+     * Staged levels play one whole set (one story) with its steps in order: build sugnay, join them, …,
+     * then the paragraph. A set other than the last one played is preferred.
+     */
+    private static List<Item> pickStagedSet(List<Item> pool, Set<Integer> lastPlayed) {
+        Map<Integer, List<Item>> sets = new TreeMap<>();
+        for (Item i : pool) {
+            if (isStaged(i)) {
+                sets.computeIfAbsent(i.getContent().get("set").asInt(), k -> new ArrayList<>()).add(i);
+            }
+        }
+        List<List<Item>> fresh = sets.values().stream()
+                .filter(s -> s.stream().noneMatch(i -> lastPlayed.contains(i.getId()))).toList();
+        List<List<Item>> candidates = new ArrayList<>(fresh.isEmpty() ? sets.values() : fresh);
+        Collections.shuffle(candidates);
+        List<Item> set = new ArrayList<>(candidates.get(0));
+        set.sort(Comparator.comparingInt(i -> i.getContent().get("step").asInt()));
+        return set;
     }
 }

@@ -56,7 +56,8 @@ public class AttemptService {
         Level level = levelRepository.findById(session.getLevelId()).orElseThrow(() -> ApiException.notFound("Level"));
         Item item = itemRepository.findById(req.itemId()).orElseThrow(() -> ApiException.notFound("Item"));
 
-        FeedbackResult fb = feedbackEngine.evaluate(session, item, level.getActivityType(), req.response());
+        FeedbackResult fb = feedbackEngine.evaluate(session, item,
+                feedbackEngine.activityTypeFor(item, level.getActivityType()), req.response());
 
         Attempt attempt = new Attempt();
         attempt.setSessionId(sessionId);

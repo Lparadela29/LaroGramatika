@@ -43,6 +43,19 @@ public class FeedbackEngine {
         this.settings = settings;
     }
 
+    /**
+     * The activity an item is checked as. The final challenge mixes step types (BUILD_SUGNAY, BUILD_TAMBALAN,
+     * BUILD_TALATA), so an item's own type wins when there is an evaluator for it. Other items keep the
+     * level's type: maze items are stored as plain "MAZE", while the level says which maze (e.g. MAZE_BAHAGI).
+     */
+    public String activityTypeFor(Item item, String levelActivityType) {
+        String own = item.getItemType();
+        if (own != null && evaluators.stream().anyMatch(e -> e.supports(own))) {
+            return own;
+        }
+        return levelActivityType;
+    }
+
     public FeedbackResult evaluate(LevelSession session, Item item, String activityType, JsonNode response) {
         int attemptNo = (int) attemptRepository.countBySessionIdAndItemId(session.getId(), item.getId()) + 1;
         List<AcceptedAnswer> answers = acceptedAnswerRepository.findByItemIdOrderByIdAsc(item.getId());
