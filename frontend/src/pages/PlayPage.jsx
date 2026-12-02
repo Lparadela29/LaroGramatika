@@ -10,6 +10,9 @@ import MazeGame from '../game/maze/MazeGame.jsx';
 import BuildGame from '../game/build/BuildGame.jsx';
 
 const CORRECT_PAUSE_MS = 1300;
+/** Pause between submitting an answer and showing its feedback popup or answer reveal. */
+const FEEDBACK_DELAY_MS = 1000;
+const LIVES_OUT_MESSAGE = 'Naubos ang iyong buhay! Uulitin mo ang antas mula sa simula.';
 
 /**
  * Runs one level session: shows each item, sends answers to the server, and shows the
@@ -34,6 +37,14 @@ export default function PlayPage() {
   const [restartKey, setRestartKey] = useState(0);
   const itemStart = useRef(Date.now());
   const pendingFinish = useRef(null);
+  const livesOutResult = useRef(null); // failed LevelResult when every heart is lost
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   const load = useCallback(() => {
     setError('');
@@ -71,7 +82,20 @@ export default function PlayPage() {
     // removed is applied live through 'remove'; only reload on item change or restart
   }, [item?.itemId, restartKey, isMaze]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const goToResults = (result) => navigate(`/results/${result.sessionId}`, { replace: true, state: { result } });
+  // Start gate: each maze item loads paused. Tracked per payload, so a new item or a restart
+  // (a new loadPayload) automatically needs "Handa na!" again.
+  const [loadedFor, setLoadedFor] = useState(null);
+  const [startedFor, setStartedFor] = useState(null);
+  const mazeReady = !!loadPayload && loadedFor === loadPayload;
+  const mazeStarted = !!loadPayload && startedFor === loadPayload;
+
+  function startMaze() {
+    if (!mazeReady || mazeStarted) return;
+    setStartedFor(loadPayload);
+    mazeRef.current?.send('resume');
+  }
+
+  const goToResults =(result) => navigate(`/results/${result.sessionId}`, { replace: true, state: { result } });
 
   function advance(res) {
     if (res.levelFinished) {
@@ -84,14 +108,24 @@ export default function PlayPage() {
   async function submit(response) {
     if (busy || !item) return;
     setBusy(true);
+    const submittedAt = Date.now();
+    // Wait until FEEDBACK_DELAY_MS after the answer was given (network time counts toward it),
+    // so every popup appears a steady 1 s later. Input stays locked (busy) meanwhile.
+    const afterDelay = () => new Promise((r) => setTimeout(r, Math.max(0, FEEDBACK_DELAY_MS - (Date.now() - submittedAt))));
     try {
       const res = await levelApi.submitAttempt(session.sessionId, {
         itemId: item.itemId,
         response,
-        timeSpentMs: Date.now() - itemStart.current,
+        timeSpentMs: submittedAt - itemStart.current,
       });
+      await afterDelay();
+      if (!mounted.current) return;
       setLives(res.lives);
-      if (res.correct) {
+      if (res.levelResult?.livesOut) {
+        // Last heart lost on a wrong answer: the level is failed and must be retaken from question 1.
+        livesOutResult.current = res.levelResult;
+        setFeedback({ kind: 'livesOut', message: LIVES_OUT_MESSAGE, label: res.chosenLabel });
+      } else if (res.correct) {
         setFeedback({ kind: 'correct', message: res.message });
         setTimeout(() => {
           setFeedback(null);
@@ -110,12 +144,15 @@ export default function PlayPage() {
           message: res.message,
           label: res.chosenLabel,
           scaffold: !!res.scaffoldRemovePieceIds?.length,
+          lostLife: isMaze,
         });
       }
     } catch (err) {
+      await afterDelay();
+      if (!mounted.current) return;
       setFeedback({ kind: 'error', message: errorMessage(err) });
     } finally {
-      setBusy(false);
+      if (mounted.current) setBusy(false);
     }
   }
 
@@ -139,7 +176,8 @@ export default function PlayPage() {
       const res = await levelApi.logEvent(session.sessionId, { itemId: item.itemId, type: 'CHASER_CONTACT' });
       setLives(res.lives);
       if (res.livesOut) {
-        setFeedback({ kind: 'livesOut', message: 'Naubos ang buhay! Uulitin natin ang tanong na ito.' });
+        livesOutResult.current = res.levelResult;
+        setFeedback({ kind: 'livesOut', message: LIVES_OUT_MESSAGE });
       } else {
         setFeedback({ kind: 'contact', message: 'Naabutan ka! Mag-ingat sa mga multo.' });
       }
@@ -151,7 +189,10 @@ export default function PlayPage() {
   function closeContact(kind) {
     setFeedback(null);
     if (kind === 'livesOut') {
-      setRestartKey((k) => k + 1); // reload the same item with fresh positions
+      // The server already ended this session as failed; show the failed results page.
+      // "Ulitin" there starts a new session from question 1.
+      const result = livesOutResult.current;
+      if (result) goToResults(result);
     } else {
       mazeRef.current?.send('reset-positions');
       mazeRef.current?.send('resume');
@@ -173,7 +214,8 @@ export default function PlayPage() {
 
   function closeHint() {
     setHint(null);
-    mazeRef.current?.send('resume');
+    // Before "Handa na!" the maze stays paused; closing a hint must not start it.
+    if (mazeStarted) mazeRef.current?.send('resume');
   }
 
   if (error) {
@@ -188,7 +230,7 @@ export default function PlayPage() {
         <div className="play-header">
           <span className="progress">Tanong {index + 1} sa {session.items.length}</span>
           {isMaze && <Lives lives={lives} max={session.maxLives} />}
-          <button className="btn hint-btn" onClick={askHint} disabled={hintsLeft <= 0 || !!feedback}>
+          <button className="btn hint-btn" onClick={askHint} disabled={hintsLeft <= 0 || !!feedback || busy}>
             💡 Hint ({hintsLeft})
           </button>
         </div>
@@ -198,9 +240,35 @@ export default function PlayPage() {
         </div>
 
         {isMaze ? (
-          <MazeGame ref={mazeRef} loadPayload={loadPayload} onCollect={(id) => submit({ pieceId: id })} onContact={onContact} />
+          <MazeGame
+            ref={mazeRef}
+            loadPayload={loadPayload}
+            onCollect={(id) => submit({ pieceId: id })}
+            onContact={onContact}
+            onLoaded={setLoadedFor}
+            overlay={
+              !mazeStarted && (
+                <div className="maze-start" role="dialog" aria-label="Simulan ang laro">
+                  <p className="maze-start-text">Basahin muna ang tanong sa itaas.</p>
+                  <p className="maze-start-sub">Pindutin ang button kapag handa ka na.</p>
+                  <button
+                    key={mazeReady ? 'ready' : 'wait'} // remount so autoFocus lands once it is enabled
+                    className="btn primary big"
+                    autoFocus={mazeReady && !hint}
+                    disabled={!mazeReady}
+                    onClick={startMaze}
+                  >
+                    {mazeReady ? 'Handa na!' : 'Sandali...'}
+                  </button>
+                </div>
+              )
+            }
+          />
         ) : (
-          <BuildGame activityType={session.activityType} item={item} disabledIds={removed} busy={busy || !!feedback} onSubmit={submit} />
+          // Locked while an answer is being checked, so pieces can't move before the feedback appears
+          <div className={busy ? 'build-locked' : undefined} aria-busy={busy}>
+            <BuildGame activityType={session.activityType} item={item} disabledIds={removed} busy={busy || !!feedback} onSubmit={submit} />
+          </div>
         )}
       </main>
 
@@ -210,11 +278,14 @@ export default function PlayPage() {
             <strong>{feedback.kind === 'correct' ? '✔ ' : ''}{feedback.message}</strong>
             {feedback.label && <div className="chosen-label">Ang napili mo ay: {feedback.label}</div>}
             {feedback.scaffold && <div className="muted">Tinanggal ko ang ilang pagpipilian para tulungan ka.</div>}
+            {feedback.lostLife && <div className="muted">Nabawasan ka ng isang buhay. ♥</div>}
           </GuideOwl>
           {feedback.kind === 'wrong' || feedback.kind === 'error' ? (
             <button className="btn primary" autoFocus onClick={closeFeedback}>Subukan ulit</button>
-          ) : feedback.kind === 'contact' || feedback.kind === 'livesOut' ? (
-            <button className="btn primary" autoFocus onClick={() => closeContact(feedback.kind)}>Sige!</button>
+          ) : feedback.kind === 'livesOut' ? (
+            <button className="btn primary" autoFocus onClick={() => closeContact('livesOut')}>Tingnan ang resulta</button>
+          ) : feedback.kind === 'contact' ? (
+            <button className="btn primary" autoFocus onClick={() => closeContact('contact')}>Sige!</button>
           ) : null}
         </div>
       )}

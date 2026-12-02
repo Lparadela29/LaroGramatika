@@ -24,8 +24,15 @@ public final class RewardDtos {
                            LocalDateTime earnedAt, AvatarItemDto unlocksItem) {
     }
 
+    /**
+     * accuracy: the star score, correct questions ÷ (correct questions + mistakes), in %.
+     * mistakes = wrongAnswers + chaserContacts (times a chaser caught the learner in a maze).
+     * livesOut: the level ended because every heart was lost (failed; retake from question 1).
+     */
     public record LevelResult(UUID sessionId, int levelId, String levelTitle, int islandId, int stars,
                               double accuracy, int correctFirstTry, int totalItems, boolean cleared,
-                              int previousBestStars, List<BadgeDto> newBadges, UnlockInfo unlocked) {
+                              int previousBestStars, List<BadgeDto> newBadges, UnlockInfo unlocked,
+                              int correctItems, int mistakes, int wrongAnswers, int chaserContacts,
+                              boolean livesOut) {
     }
 }

@@ -21,7 +21,9 @@ const CHUNK_COLORS = [0xff8a5c, 0x3fd3c4, 0xffd24a, 0x5fdc8f, 0xb99bff];
  *
  * Bus events in:  load {pieces, layoutIndex, stepMs, playerEmoji}, pause, resume, reset-positions,
  *                 remove [pieceIds], dir 'up'|'down'|'left'|'right'|null
- * Bus events out: ready, collect pieceId, contact
+ * Bus events out: ready, loaded (item drawn, still paused), collect pieceId, contact
+ *
+ * An item always loads paused; 'resume' starts it.
  */
 export default class MazeScene extends Phaser.Scene {
   constructor() {
@@ -153,8 +155,12 @@ export default class MazeScene extends Phaser.Scene {
 
     this.stepMs = stepMs;
     this.chaserTimer = this.time.addEvent({ delay: stepMs, loop: true, callback: this.moveChasers, callbackScope: this });
-    this.paused = false;
+    // Every item opens paused so the learner can read the prompt first. Nothing moves (player or
+    // chasers) until React sends 'resume' when the learner presses "Handa na!".
+    this.paused = true;
+    this.touchDir = null;
     this.invulnerableUntil = this.time.now + 1500;
+    this.bus.emit('loaded');
   }
 
   /** Load the avatar SVG once, then replace the emoji stand-in at the same spot. */

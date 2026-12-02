@@ -5,16 +5,18 @@ import com.larogramatika.attempt.AttemptDtos.AttemptResult;
 import com.larogramatika.attempt.AttemptDtos.FeedbackResult;
 import com.larogramatika.common.ApiException;
 import com.larogramatika.domain.Attempt;
+import com.larogramatika.domain.EventType;
 import com.larogramatika.domain.Item;
+import com.larogramatika.domain.ItemEvent;
 import com.larogramatika.domain.Level;
 import com.larogramatika.domain.LevelSession;
 import com.larogramatika.repository.AttemptRepository;
+import com.larogramatika.repository.ItemEventRepository;
 import com.larogramatika.repository.ItemRepository;
 import com.larogramatika.repository.LevelRepository;
 import com.larogramatika.repository.LevelSessionRepository;
 import com.larogramatika.reward.RewardDtos.LevelResult;
 import com.larogramatika.reward.RewardService;
-import com.larogramatika.settings.SettingsService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,18 +32,19 @@ public class AttemptService {
     private final AttemptRepository attemptRepository;
     private final FeedbackEngine feedbackEngine;
     private final RewardService rewardService;
-    private final SettingsService settings;
+    private final ItemEventRepository itemEventRepository;
 
     public AttemptService(LevelSessionRepository sessionRepository, LevelRepository levelRepository,
                           ItemRepository itemRepository, AttemptRepository attemptRepository,
-                          FeedbackEngine feedbackEngine, RewardService rewardService, SettingsService settings) {
+                          FeedbackEngine feedbackEngine, RewardService rewardService,
+                          ItemEventRepository itemEventRepository) {
         this.sessionRepository = sessionRepository;
         this.levelRepository = levelRepository;
         this.itemRepository = itemRepository;
         this.attemptRepository = attemptRepository;
         this.feedbackEngine = feedbackEngine;
         this.rewardService = rewardService;
-        this.settings = settings;
+        this.itemEventRepository = itemEventRepository;
     }
 
     @Transactional
@@ -65,8 +68,18 @@ public class AttemptService {
         attempt.setTimeSpentMs(req.timeSpentMs() == null ? 0 : Math.max(0, req.timeSpentMs()));
         attemptRepository.save(attempt);
 
-        if (fb.correct() && level.isMaze()) {
-            session.setLives(Math.min(session.getLives() + 1, settings.getInt(SettingsService.LIVES_MAX)));
+        // Maze hearts: a wrong answer costs one (as does a chaser touch, see SessionEventService).
+        // Correct answers no longer give hearts back.
+        if (!fb.correct() && level.isMaze()) {
+            session.setLives(Math.max(0, session.getLives() - 1));
+            if (session.getLives() == 0) {
+                itemEventRepository.save(new ItemEvent(sessionId, item.getId(), EventType.LIVES_OUT, 0));
+                LevelResult failed = rewardService.failLevel(session, level);
+                sessionRepository.save(session);
+                // No reveal: the level is over and the learner retakes it from question 1.
+                return new AttemptResult(false, fb.errorCode(), fb.message(), fb.chosenLabel(), fb.attemptNo(),
+                        null, null, 0, session.getCurrentIndex(), true, failed);
+            }
         }
         if (fb.correct() || fb.reveal() != null) {
             session.setCurrentIndex(session.getCurrentIndex() + 1);

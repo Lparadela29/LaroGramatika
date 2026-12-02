@@ -323,11 +323,21 @@ div.reward-line { display: flex; justify-content: flex-start; }
 .prompt-text { font: 800 1.25rem var(--font-head); margin: 0; color: var(--accent); }
 .item-sentence { font-size: 1.3rem; font-weight: 700; margin: 0; }
 .maze-wrap { display: flex; align-items: center; justify-content: center; gap: 18px; }
+.maze-stage { position: relative; flex: 1; max-width: 832px; min-width: 0; }
 .maze-canvas {
-  position: relative; flex: 1; max-width: 832px; min-width: 0; /* min-width 0: let Phaser's 832px canvas shrink to fit */
+  position: relative; width: 100%; min-width: 0; /* min-width 0: let Phaser's 832px canvas shrink to fit */
   height: min(576px, calc(100vh - 240px)); min-height: 300px;
   touch-action: none;
 }
+/* "Handa na!" start screen: covers the paused maze until the learner is ready */
+.maze-start {
+  position: absolute; inset: 0; z-index: 2;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s2, 8px);
+  padding: 20px; text-align: center;
+  background: rgba(14, 20, 48, 0.72); border-radius: var(--radius-lg);
+}
+.maze-start-text { font: 800 1.4rem var(--font-head); color: var(--text); margin: 0; }
+.maze-start-sub { font-size: 1.05rem; color: var(--text-muted); margin: 0 0 var(--s3, 12px); }
 .maze-canvas canvas { border-radius: var(--radius-lg); box-shadow: var(--shadow), 0 0 0 2px var(--border); }
 .maze-canvas canvas:not(:last-child) { display: none; } /* safety net: only ever show one game */
 .maze-help { display: none; }
@@ -350,7 +360,8 @@ div.reward-line { display: flex; justify-content: flex-start; }
 /* Tablets and phones: buttons beside the maze, or below it on narrow screens */
 @media (max-width: 760px) {
   .maze-wrap { flex-direction: column; }
-  .maze-canvas { width: 100%; height: min(70vw, calc(100vh - 340px)); }
+  .maze-stage { width: 100%; }
+  .maze-canvas { height: min(70vw, calc(100vh - 340px)); }
 }
 
 .feedback {
@@ -374,6 +385,9 @@ div.reward-line { display: flex; justify-content: flex-start; }
   padding: var(--s5); width: min(560px, 100%); display: flex; flex-direction: column; gap: var(--s3); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
 }
 .modal > .btn { align-self: flex-end; }
+.build-locked { pointer-events: none; }
+.modal:has(.reveal-answer) { animation: pop-in 0.25s ease-out; }
+@keyframes pop-in { from { transform: scale(0.94); opacity: 0; } }
 .modal:has(.reveal-answer) { border-top-color: var(--success); }
 .reveal-answer { font-size: 1.4rem; font-weight: 800; background: var(--success-bg); color: var(--text); border: 2px solid var(--success); padding: var(--s3) var(--s4); border-radius: var(--radius-md); margin: 0; }
 

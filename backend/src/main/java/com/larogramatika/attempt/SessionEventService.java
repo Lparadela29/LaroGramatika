@@ -5,31 +5,37 @@ import com.larogramatika.attempt.AttemptDtos.GameEventResponse;
 import com.larogramatika.common.ApiException;
 import com.larogramatika.domain.EventType;
 import com.larogramatika.domain.ItemEvent;
+import com.larogramatika.domain.Level;
 import com.larogramatika.domain.LevelSession;
 import com.larogramatika.repository.ItemEventRepository;
+import com.larogramatika.repository.LevelRepository;
 import com.larogramatika.repository.LevelSessionRepository;
-import com.larogramatika.settings.SettingsService;
+import com.larogramatika.reward.RewardDtos.LevelResult;
+import com.larogramatika.reward.RewardService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
 /**
- * Logs chaser contacts and keeps lives in step with the game (SRS 3.1): −1 per contact; at 0 the item
- * restarts with the starting lives. Logged apart from answers so accuracy reflects grammar only.
+ * Logs chaser contacts and keeps lives in step with the game (SRS 3.1): −1 per contact. At 0 hearts the
+ * level is failed (0 stars) and the learner retakes it from question 1. Logged apart from answers so the
+ * research accuracy reflects grammar only.
  */
 @Service
 public class SessionEventService {
 
     private final LevelSessionRepository sessionRepository;
     private final ItemEventRepository itemEventRepository;
-    private final SettingsService settings;
+    private final LevelRepository levelRepository;
+    private final RewardService rewardService;
 
     public SessionEventService(LevelSessionRepository sessionRepository, ItemEventRepository itemEventRepository,
-                               SettingsService settings) {
+                               LevelRepository levelRepository, RewardService rewardService) {
         this.sessionRepository = sessionRepository;
         this.itemEventRepository = itemEventRepository;
-        this.settings = settings;
+        this.levelRepository = levelRepository;
+        this.rewardService = rewardService;
     }
 
     @Transactional
@@ -40,13 +46,14 @@ public class SessionEventService {
         }
         int lives = Math.max(0, session.getLives() - 1);
         itemEventRepository.save(new ItemEvent(sessionId, req.itemId(), EventType.CHASER_CONTACT, lives));
-        boolean livesOut = lives == 0;
-        if (livesOut) {
-            lives = settings.getInt(SettingsService.LIVES_START);
-            itemEventRepository.save(new ItemEvent(sessionId, req.itemId(), EventType.LIVES_OUT, lives));
-        }
         session.setLives(lives);
+        LevelResult failed = null;
+        if (lives == 0) {
+            itemEventRepository.save(new ItemEvent(sessionId, req.itemId(), EventType.LIVES_OUT, 0));
+            Level level = levelRepository.findById(session.getLevelId()).orElseThrow(() -> ApiException.notFound("Level"));
+            failed = rewardService.failLevel(session, level);
+        }
         sessionRepository.save(session);
-        return new GameEventResponse(lives, livesOut);
+        return new GameEventResponse(lives, lives == 0, failed);
     }
 }

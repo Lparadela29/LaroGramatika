@@ -4,14 +4,16 @@ import MazeScene, { CELL } from './MazeScene.js';
 
 /**
  * React wrapper around the Phaser maze. The parent calls ref.send(type, payload) to control the scene.
+ * Each item loads paused; onLoaded(payload) fires once it is drawn, and the parent sends 'resume' to start.
+ * `overlay` is drawn on top of the maze (used for the "Handa na!" start screen).
  */
-const MazeGame = forwardRef(function MazeGame({ loadPayload, onCollect, onContact }, ref) {
+const MazeGame = forwardRef(function MazeGame({ loadPayload, onCollect, onContact, onLoaded, overlay }, ref) {
   const hostRef = useRef(null);
   const busRef = useRef(null);
   const readyRef = useRef(false);
   const pendingLoad = useRef(null);
-  const handlers = useRef({ onCollect, onContact });
-  handlers.current = { onCollect, onContact };
+  const handlers = useRef({ onCollect, onContact, onLoaded });
+  handlers.current = { onCollect, onContact, onLoaded };
 
   useEffect(() => {
     // A fresh bus per game: in React StrictMode the first game is destroyed right away,
@@ -37,6 +39,7 @@ const MazeGame = forwardRef(function MazeGame({ loadPayload, onCollect, onContac
     });
     bus.on('collect', (id) => handlers.current.onCollect(id));
     bus.on('contact', () => handlers.current.onContact());
+    bus.on('loaded', () => handlers.current.onLoaded?.(pendingLoad.current));
     game.scene.add('MazeScene', MazeScene, true);
     return () => {
       readyRef.current = false;
@@ -117,7 +120,10 @@ const MazeGame = forwardRef(function MazeGame({ loadPayload, onCollect, onContac
 
   return (
     <div className="maze-wrap">
-      <div ref={hostRef} className="maze-canvas" />
+      <div className="maze-stage">
+        <div ref={hostRef} className="maze-canvas" />
+        {overlay}
+      </div>
       <p className="maze-help">Gamitin ang arrow keys, W A S D, o ang mga button para gumalaw.</p>
       <div className="dpad" aria-label="Mga kontrol">
         {pad('up', '▲')}

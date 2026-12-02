@@ -14,6 +14,8 @@ import com.larogramatika.repository.LevelProgressRepository;
 import com.larogramatika.repository.LevelRepository;
 import com.larogramatika.repository.LevelSessionRepository;
 import com.larogramatika.settings.SettingsService;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,6 +35,9 @@ public class SessionService {
     private final ItemSelectionService itemSelectionService;
     private final ItemMapper itemMapper;
     private final SettingsService settings;
+
+    @PersistenceContext
+    private EntityManager entityManager;
 
     public SessionService(LevelRepository levelRepository, LevelSessionRepository sessionRepository,
                           LevelProgressRepository progressRepository, ItemRepository itemRepository,
@@ -59,6 +64,12 @@ public class SessionService {
 
     @Transactional
     public SessionStartResponse startOrResume(UUID learnerId, int levelId) {
+        // Two start requests can arrive at once (React StrictMode runs the page's load twice in dev;
+        // a double tap can do it in production). Without this lock both see "no active session",
+        // both insert level_progress for a first-time level, and the second fails on its primary key.
+        // The lock is held until this transaction commits, so the second request waits and then
+        // resumes the session the first one created.
+        lockLearnerLevel(learnerId, levelId);
         Level level = loadUnlocked(learnerId, levelId);
         LevelSession session = sessionRepository
                 .findFirstByLearnerIdAndLevelIdAndStatusOrderByStartedAtDesc(learnerId, levelId, LevelSession.ACTIVE)
@@ -84,8 +95,17 @@ public class SessionService {
         List<ItemDto> items = session.getItemIds().stream().map(byId::get).filter(Objects::nonNull)
                 .map(itemMapper::toDto).toList();
         return new SessionStartResponse(session.getId(), level.getId(), level.getTitle(), level.getActivityType(),
-                session.getLives(), settings.getInt(SettingsService.LIVES_MAX),
+                // Hearts are never added back, so the bar shows the starting count (3).
+                session.getLives(), settings.getInt(SettingsService.LIVES_START),
                 settings.getInt(SettingsService.CHASER_STEP_MS), session.getCurrentIndex(), items);
+    }
+
+    /** PostgreSQL transaction-scoped advisory lock on (learner, level); released automatically at commit/rollback. */
+    private void lockLearnerLevel(UUID learnerId, int levelId) {
+        entityManager.createNativeQuery("select 1 from (select pg_advisory_xact_lock(?1, ?2)) as l")
+                .setParameter(1, learnerId.hashCode())
+                .setParameter(2, levelId)
+                .getSingleResult();
     }
 
     private Level loadUnlocked(UUID learnerId, int levelId) {

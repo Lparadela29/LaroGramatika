@@ -18,8 +18,10 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Completes a level (SRS 6.1): first-attempt accuracy (revealed = incorrect), stars, best stars kept,
- * cleared status that unlocks the next level or island, and badges. Lives do not affect stars.
+ * Completes a level: stars from the score (correct questions ÷ every answer given, so each wrong try
+ * counts), best stars kept, cleared status that unlocks the next level or island, and badges.
+ * First-try accuracy is still stored on the session for the research team.
+ * A level whose hearts run out is failed via {@link #failLevel}.
  */
 @Service
 public class RewardService {
@@ -59,18 +61,21 @@ public class RewardService {
     public LevelResult completeLevel(LevelSession session, Level level) {
         UUID learnerId = session.getLearnerId();
         int total = session.getItemIds().size();
-        int correctFirst = countCorrectFirst(session);
-        double accuracy = total == 0 ? 0 : correctFirst * 100.0 / total;
+        List<Attempt> attempts = attemptRepository.findBySessionId(session.getId());
+        int correctFirst = countCorrectFirst(session, attempts);
+        double firstTryAccuracy = total == 0 ? 0 : correctFirst * 100.0 / total;
+        Score score = score(session, attempts);
         boolean usedHelp = itemEventRepository.existsBySessionIdAndTypeIn(session.getId(), HELP);
         boolean usedHint = itemEventRepository.existsBySessionIdAndTypeIn(session.getId(), HINTS);
-        int stars = starCalculator.calculate(accuracy, usedHelp);
+        int stars = starCalculator.calculate(score.percent(), usedHelp);
         boolean clearedNow = stars >= 1;
         boolean playedBefore = levelSessionRepository.countByLearnerIdAndLevelIdAndStatus(
                 learnerId, level.getId(), LevelSession.COMPLETED) > 0;
 
         session.setStatus(LevelSession.COMPLETED);
         session.setEndedAt(LocalDateTime.now());
-        session.setFirstAttemptAccuracy(BigDecimal.valueOf(accuracy).setScale(2, RoundingMode.HALF_UP));
+        // The research column keeps first-try accuracy; stars come from the score above.
+        session.setFirstAttemptAccuracy(BigDecimal.valueOf(firstTryAccuracy).setScale(2, RoundingMode.HALF_UP));
         session.setStars(stars);
         levelSessionRepository.save(session);
 
@@ -90,7 +95,34 @@ public class RewardService {
         UnlockInfo unlocked = clearedNow && !wasCleared ? progressService.nextUnlocked(learnerId, level.getId()) : null;
 
         return new LevelResult(session.getId(), level.getId(), level.getTitle(), level.getIsland().getId(), stars,
-                round(accuracy), correctFirst, total, clearedNow, previousBest, newBadges, unlocked);
+                round(score.percent()), correctFirst, total, clearedNow, previousBest, newBadges, unlocked,
+                score.correctItems(), score.mistakes(), score.wrongAnswers(), score.chaserContacts(), false);
+    }
+
+    /**
+     * Ends the session as failed because every heart was lost: 0 stars, not cleared, no badges, and the
+     * learner's best stars and cleared status are left as they were. The next start creates a new session,
+     * so the learner retakes the level from question 1.
+     */
+    public LevelResult failLevel(LevelSession session, Level level) {
+        UUID learnerId = session.getLearnerId();
+        int total = session.getItemIds().size();
+        List<Attempt> attempts = attemptRepository.findBySessionId(session.getId());
+        int correctFirst = countCorrectFirst(session, attempts);
+        Score score = score(session, attempts);
+
+        session.setStatus(LevelSession.COMPLETED);
+        session.setEndedAt(LocalDateTime.now());
+        session.setFirstAttemptAccuracy(BigDecimal.valueOf(total == 0 ? 0 : correctFirst * 100.0 / total)
+                .setScale(2, RoundingMode.HALF_UP));
+        session.setStars(0);
+        levelSessionRepository.save(session);
+
+        int previousBest = levelProgressRepository.findById(new LearnerLevelId(learnerId, level.getId()))
+                .map(LevelProgress::getBestStars).orElse(0);
+        return new LevelResult(session.getId(), level.getId(), level.getTitle(), level.getIsland().getId(), 0,
+                round(score.percent()), correctFirst, total, false, previousBest, List.of(), null,
+                score.correctItems(), score.mistakes(), score.wrongAnswers(), score.chaserContacts(), true);
     }
 
     @Transactional(readOnly = true)
@@ -112,13 +144,46 @@ public class RewardService {
                 .filter(b -> b != null)
                 .toList();
         int stars = session.getStars() == null ? 0 : session.getStars();
-        double accuracy = session.getFirstAttemptAccuracy() == null ? 0 : session.getFirstAttemptAccuracy().doubleValue();
+        List<Attempt> attempts = attemptRepository.findBySessionId(session.getId());
+        Score score = score(session, attempts);
+        // Failed by hearts: lives ran out before the last question was finished.
+        boolean livesOut = stars == 0 && session.getCurrentIndex() < session.getItemIds().size()
+                && itemEventRepository.existsBySessionIdAndTypeIn(session.getId(), List.of(EventType.LIVES_OUT));
         return new LevelResult(session.getId(), level.getId(), level.getTitle(), level.getIsland().getId(), stars,
-                accuracy, countCorrectFirst(session), session.getItemIds().size(), stars >= 1, 0, badges, null);
+                round(score.percent()), countCorrectFirst(session, attempts), session.getItemIds().size(), stars >= 1,
+                0, badges, null, score.correctItems(), score.mistakes(), score.wrongAnswers(), score.chaserContacts(), livesOut);
     }
 
-    private int countCorrectFirst(LevelSession session) {
-        List<Attempt> attempts = attemptRepository.findBySessionId(session.getId());
+    /**
+     * Mistakes = wrong answers + times a chaser caught the learner (maze). Each mistake lowers the score:
+     * correctItems ÷ (correctItems + mistakes). A revealed question counts its wrong tries but no correct one.
+     */
+    record Score(int correctItems, int wrongAnswers, int chaserContacts) {
+        int mistakes() {
+            return wrongAnswers + chaserContacts;
+        }
+
+        double percent() {
+            int total = correctItems + mistakes();
+            return total == 0 ? 0 : correctItems * 100.0 / total;
+        }
+    }
+
+    private Score score(LevelSession session, List<Attempt> attempts) {
+        int correctItems = 0;
+        int answers = 0;
+        for (Integer itemId : session.getItemIds()) {
+            List<Attempt> forItem = attempts.stream().filter(a -> a.getItemId().equals(itemId)).toList();
+            answers += forItem.size();
+            if (forItem.stream().anyMatch(Attempt::isCorrect)) {
+                correctItems++;
+            }
+        }
+        int contacts = (int) itemEventRepository.countBySessionIdAndType(session.getId(), EventType.CHASER_CONTACT);
+        return new Score(correctItems, answers - correctItems, contacts);
+    }
+
+    private int countCorrectFirst(LevelSession session, List<Attempt> attempts) {
         int correct = 0;
         for (Integer itemId : session.getItemIds()) {
             boolean firstCorrect = attempts.stream()

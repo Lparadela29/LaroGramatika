@@ -11,6 +11,8 @@ public interface ItemEventRepository extends JpaRepository<ItemEvent, UUID> {
 
     long countBySessionIdAndItemIdAndTypeIn(UUID sessionId, Integer itemId, Collection<EventType> types);
 
+    long countBySessionIdAndType(UUID sessionId, EventType type);
+
     boolean existsBySessionIdAndTypeIn(UUID sessionId, Collection<EventType> types);
 
     boolean existsBySessionIdAndItemIdAndType(UUID sessionId, Integer itemId, EventType type);

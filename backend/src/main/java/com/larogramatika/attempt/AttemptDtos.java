@@ -35,7 +35,8 @@ public final class AttemptDtos {
     public record GameEventRequest(@NotNull Integer itemId, @NotNull String type) {
     }
 
-    public record GameEventResponse(int lives, boolean livesOut) {
+    /** livesOut: every heart is gone and the level is failed; levelResult is then the failed result. */
+    public record GameEventResponse(int lives, boolean livesOut, LevelResult levelResult) {
     }
 
     public record HintResponse(int hintLevel, String text, int hintsRemaining) {

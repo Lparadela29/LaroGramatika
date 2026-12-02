@@ -26,14 +26,30 @@ export default function ResultsPage() {
       <main className="page narrow">
         <div className="card results-card">
           <Stars count={result.stars} size="lg" />
-          <h2>{result.cleared ? 'Natapos mo ang antas!' : 'Halos na! Subukan ulit.'}</h2>
-          <p className="big-number">{result.correctFirstTry} / {result.totalItems} tama sa unang subok</p>
+          <h2>
+            {result.livesOut ? 'Naubos ang iyong buhay!' : result.cleared ? 'Natapos mo ang antas!' : 'Hindi pa pasado. Subukan ulit.'}
+          </h2>
+          {result.livesOut ? (
+            <p className="big-number">Hindi natapos ang antas</p>
+          ) : (
+            <p className="big-number">
+              {Math.round(result.accuracy)}% · {result.mistakes ?? 0} mali
+            </p>
+          )}
+          {(result.chaserContacts ?? 0) > 0 && (
+            <p className="muted">
+              {result.wrongAnswers} maling sagot · {result.chaserContacts} beses nahuli ng multo
+            </p>
+          )}
+          <p className="muted">{result.correctItems ?? result.correctFirstTry} / {result.totalItems} tanong ang nasagot nang tama</p>
           <GuideOwl mood={result.cleared ? 'celebrating' : 'thinking'}>
-            {result.cleared
-              ? result.stars === 3
-                ? 'Napakahusay! Tatlong bituin nang walang tulong!'
-                : 'Magaling! Subukan ulit nang walang hint para makakuha ng mas maraming bituin.'
-              : 'Kailangan ng 70% na tama sa unang subok para matapos. Kaya mo iyan!'}
+            {result.livesOut
+              ? 'Uulitin mo ang antas mula sa unang tanong. Mag-ingat sa mga multo at pag-isipan ang bawat sagot!'
+              : result.cleared
+                ? result.stars === 3
+                  ? 'Napakahusay! Walang mali at walang tulong!'
+                  : 'Magaling! Subukang walang mali, hindi mahuli ng multo, at walang hint para makakuha ng tatlong bituin.'
+                : 'Kailangan ng 70% para pumasa. Bawat maling sagot at bawat pagkahuli ng multo ay nagpapababa ng iskor. Kaya mo iyan!'}
             {improved && ' Mas mataas na ang iyong bituin ngayon!'}
           </GuideOwl>
 
@@ -62,7 +78,9 @@ export default function ResultsPage() {
           )}
 
           <div className="row">
-            <button className="btn" onClick={() => navigate(`/levels/${result.levelId}/play`)}>Ulitin</button>
+            <button className={result.cleared ? 'btn' : 'btn primary'} onClick={() => navigate(`/levels/${result.levelId}/play`)}>
+              {result.cleared ? 'Ulitin' : 'Ulitin mula sa simula'}
+            </button>
             {result.unlocked?.levelId && (
               <button className="btn primary" onClick={() => navigate(`/levels/${result.unlocked.levelId}/intro`)}>
                 Susunod na Antas →
