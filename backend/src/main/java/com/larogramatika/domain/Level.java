@@ -45,6 +45,10 @@ public class Level {
     @Column(name = "worked_example", nullable = false, columnDefinition = "jsonb")
     private JsonNode workedExample;
 
+    /** Hidden levels (FALSE) are kept for past attempts but left out of the map, unlocking and badges. */
+    @Column(name = "is_active", nullable = false)
+    private boolean active = true;
+
     public boolean isMaze() {
         return activityType != null && activityType.startsWith("MAZE_");
     }

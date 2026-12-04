@@ -46,6 +46,7 @@ CREATE TABLE level (
     items_per_session  INT          NOT NULL,
     intro_text         TEXT         NOT NULL,
     worked_example     JSONB        NOT NULL,
+    is_active          BOOLEAN      NOT NULL DEFAULT TRUE,
     UNIQUE (island_id, order_no)
 );
 

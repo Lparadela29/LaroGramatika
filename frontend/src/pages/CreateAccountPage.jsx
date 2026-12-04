@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { authApi } from '../api/endpoints.js';
 import { errorMessage } from '../api/client.js';
 import { useAuth } from '../auth/AuthContext.jsx';
-import { ErrorBox, GuideOwl } from '../components/ui.jsx';
+import { BackIcon, ErrorBox, GuideOwl, NextIcon } from '../components/ui.jsx';
 import AvatarPicker from '../components/AvatarPicker.jsx';
 
 const NICK_RE = /^[A-Za-z0-9]{3,15}$/;
@@ -92,7 +92,7 @@ export default function CreateAccountPage() {
               </div>
             )}
             <ErrorBox message={error} />
-            <button className="btn primary big" disabled={busy}>Susunod →</button>
+            <button className="btn primary big" disabled={busy}>Susunod <NextIcon /></button>
           </form>
         )}
         {step === 2 && (
@@ -108,8 +108,8 @@ export default function CreateAccountPage() {
             </label>
             <ErrorBox message={error} />
             <div className="row">
-              <button type="button" className="btn" onClick={() => setStep(1)}>← Bumalik</button>
-              <button className="btn primary big">Susunod →</button>
+              <button type="button" className="btn" onClick={() => setStep(1)}><BackIcon /> Bumalik</button>
+              <button className="btn primary big">Susunod <NextIcon /></button>
             </div>
           </form>
         )}
@@ -119,7 +119,7 @@ export default function CreateAccountPage() {
             <AvatarPicker value={avatar} onChange={setAvatar} />
             <ErrorBox message={error} />
             <div className="row">
-              <button className="btn" onClick={() => setStep(2)}>← Bumalik</button>
+              <button className="btn" onClick={() => setStep(2)}><BackIcon /> Bumalik</button>
               <button className="btn primary big" disabled={busy} onClick={finish}>Simulan!</button>
             </div>
           </div>

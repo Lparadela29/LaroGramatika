@@ -46,7 +46,7 @@ public class BadgeService {
                 .map(b -> b.getId().getBadgeId()).collect(Collectors.toSet());
         Map<Integer, LevelProgress> progress = levelProgressRepository.findByIdLearnerId(learnerId).stream()
                 .collect(Collectors.toMap(LevelProgress::getLevelId, Function.identity()));
-        List<Level> levels = levelRepository.findAll();
+        List<Level> levels = levelRepository.findByActiveTrue();
 
         List<BadgeDto> awarded = new ArrayList<>();
         for (Badge badge : badgeRepository.findAllByOrderByIdAsc()) {

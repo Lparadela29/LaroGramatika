@@ -7,7 +7,7 @@ import java.util.List;
 
 public interface LevelRepository extends JpaRepository<Level, Integer> {
 
-    List<Level> findByIslandIdOrderByOrderNoAsc(Integer islandId);
+    List<Level> findByIslandIdAndActiveTrueOrderByOrderNoAsc(Integer islandId);
 
-    List<Level> findByActivityType(String activityType);
+    List<Level> findByActiveTrue();
 }

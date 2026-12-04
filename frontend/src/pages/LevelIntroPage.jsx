@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { levelApi } from '../api/endpoints.js';
 import { errorMessage } from '../api/client.js';
-import { ErrorBox, GuideOwl, Loading, TopBar } from '../components/ui.jsx';
+import { BackIcon, ErrorBox, GuideOwl, Loading, NextIcon, TopBar, WithEnglish } from '../components/ui.jsx';
 
 /** Short lesson screens, then a worked example, before play (SRS 2.3). Replays may skip. */
 export default function LevelIntroPage() {
@@ -26,9 +26,11 @@ export default function LevelIntroPage() {
   if (!intro) return <Loading />;
 
   const screens = intro.introScreens || [];
-  const ex = intro.workedExample;
-  const total = screens.length + (ex ? 1 : 0);
+  // One worked example, or a list of them (e.g. SIMUNO then PANAGURI): one screen each, after the lessons.
+  const examples = [intro.workedExample].flat().filter(Boolean);
+  const total = screens.length + examples.length;
   const onExample = screen >= screens.length;
+  const ex = onExample ? examples[screen - screens.length] : null;
 
   return (
     <>
@@ -36,23 +38,23 @@ export default function LevelIntroPage() {
       <main className="page narrow">
         <div className="card intro-card">
           {!onExample && <GuideOwl>{screens[screen]}</GuideOwl>}
-          {onExample && ex && (
-            <div className="worked-example">
+          {ex && (
+            <div className="worked-example" key={screen}>
               <GuideOwl>Tingnan ang halimbawa:</GuideOwl>
               <p className="example-sentence">
                 {highlight(ex.sentence, ex.highlight)}
               </p>
-              {ex.label && <p className="example-label">{ex.highlight} = <strong>{ex.label}</strong></p>}
-              {ex.explain && <p>{ex.explain}</p>}
+              {ex.label && <p className="example-label">{ex.highlight} = <strong><WithEnglish text={ex.label} /></strong></p>}
+              {ex.explain && <WithEnglish as="p" text={ex.explain} />}
             </div>
           )}
           <div className="dots">
             {Array.from({ length: total }, (_, i) => <span key={i} className={i === screen ? 'dot on' : 'dot'} />)}
           </div>
           <div className="row">
-            {screen > 0 && <button className="btn" onClick={() => setScreen(screen - 1)}>← Bumalik</button>}
+            {screen > 0 && <button className="btn" onClick={() => setScreen(screen - 1)}><BackIcon /> Bumalik</button>}
             {screen < total - 1 ? (
-              <button className="btn primary big" onClick={() => setScreen(screen + 1)}>Susunod →</button>
+              <button className="btn primary big" onClick={() => setScreen(screen + 1)}>Susunod <NextIcon /></button>
             ) : (
               <button className="btn primary big" onClick={play}>Maglaro!</button>
             )}

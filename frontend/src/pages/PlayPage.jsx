@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { levelApi } from '../api/endpoints.js';
 import { errorMessage } from '../api/client.js';
 import { useAuth } from '../auth/AuthContext.jsx';
-import { ErrorBox, GuideOwl, Lives, Loading, Modal, TopBar } from '../components/ui.jsx';
+import { ErrorBox, GuideOwl, Lives, Loading, Modal, NextIcon, TopBar, WithEnglish } from '../components/ui.jsx';
 import { avatarEmoji } from '../components/avatars.js';
 import { avatarArtUrl } from '../components/Art.jsx';
 import MazeGame from '../game/maze/MazeGame.jsx';
@@ -235,7 +235,7 @@ export default function PlayPage() {
           </button>
         </div>
         <div className="prompt card">
-          <p className="prompt-text">{item.prompt}</p>
+          <WithEnglish as="p" className="prompt-text" text={item.prompt} />
           {item.content?.text && <p className="item-sentence">{item.content.text}</p>}
         </div>
 
@@ -284,10 +284,10 @@ export default function PlayPage() {
       {feedback && (
         <div className={`feedback ${feedback.kind}`} role="status">
           <GuideOwl mood={feedback.kind === 'correct' ? 'celebrating' : 'thinking'}>
-            <strong>{feedback.kind === 'correct' ? '✔ ' : ''}{feedback.message}</strong>
-            {feedback.label && <div className="chosen-label">Ang napili mo ay: {feedback.label}</div>}
-            {feedback.scaffold && <div className="muted">Tinanggal ko ang ilang pagpipilian para tulungan ka.</div>}
-            {feedback.lostLife && <div className="muted">Nabawasan ka ng isang buhay. ♥</div>}
+            <strong><WithEnglish text={feedback.message} icon={feedback.kind === 'correct' ? '✔ ' : null} /></strong>
+            {feedback.label && <WithEnglish as="div" className="chosen-label" text={`Ang napili mo ay: ${feedback.label}`} />}
+            {feedback.scaffold && <WithEnglish as="div" className="muted" text="Tinanggal ko ang ilang pagpipilian para tulungan ka." />}
+            {feedback.lostLife && <WithEnglish as="div" className="muted" text="Nabawasan ka ng isang buhay. ♥" />}
           </GuideOwl>
           {feedback.kind === 'wrong' || feedback.kind === 'error' ? (
             <button className="btn primary" autoFocus onClick={closeFeedback}>Subukan ulit</button>
@@ -301,7 +301,7 @@ export default function PlayPage() {
 
       {hint && (
         <Modal onClose={closeHint}>
-          <GuideOwl>💡 {hint.text}</GuideOwl>
+          <GuideOwl><WithEnglish text={hint.text} icon="💡 " /></GuideOwl>
           <button className="btn primary" autoFocus onClick={closeHint}>Salamat!</button>
         </Modal>
       )}
@@ -310,8 +310,8 @@ export default function PlayPage() {
         <Modal onClose={closeReveal}>
           <h2>Ito ang tamang sagot</h2>
           <p className="reveal-answer">{reveal.answerText}</p>
-          {reveal.explanation && <p>{reveal.explanation}</p>}
-          <button className="btn primary big" autoFocus onClick={closeReveal}>Susunod →</button>
+          {reveal.explanation && <WithEnglish as="p" text={reveal.explanation} />}
+          <button className="btn primary big" autoFocus onClick={closeReveal}>Susunod <NextIcon /></button>
         </Modal>
       )}
     </>

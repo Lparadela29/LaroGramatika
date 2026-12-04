@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { levelApi } from '../api/endpoints.js';
 import { errorMessage } from '../api/client.js';
-import { ErrorBox, GuideOwl, Loading, Stars, TopBar } from '../components/ui.jsx';
+import { ErrorBox, GuideOwl, Loading, NextIcon, Stars, TopBar } from '../components/ui.jsx';
 import { BadgeIcon, ItemArt } from '../components/Art.jsx';
 
 export default function ResultsPage() {
@@ -83,7 +83,7 @@ export default function ResultsPage() {
             </button>
             {result.unlocked?.levelId && (
               <button className="btn primary" onClick={() => navigate(`/levels/${result.unlocked.levelId}/intro`)}>
-                Susunod na Antas →
+                Susunod na Antas <NextIcon />
               </button>
             )}
             <Link className="btn" to={`/islands/${result.islandId}`}>Mapa</Link>

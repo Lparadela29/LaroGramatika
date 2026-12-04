@@ -123,7 +123,7 @@ public class ProgressService {
         Map<Integer, List<Level>> byIsland = new LinkedHashMap<>();
         List<Level> all = new ArrayList<>();
         for (Island i : islands) {
-            List<Level> levels = levelRepository.findByIslandIdOrderByOrderNoAsc(i.getId());
+            List<Level> levels = levelRepository.findByIslandIdAndActiveTrueOrderByOrderNoAsc(i.getId());
             byIsland.put(i.getId(), levels);
             all.addAll(levels);
         }

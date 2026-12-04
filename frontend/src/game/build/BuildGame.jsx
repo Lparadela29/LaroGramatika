@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   DndContext, KeyboardSensor, PointerSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors,
 } from '@dnd-kit/core';
+import { WithEnglish } from '../../components/ui.jsx';
 import { buildResponse, previewText, slotsFor } from './slots.js';
 
 const ROLE_CLASS = { CLAUSE: 'clause', MARKER: 'marker', SENTENCE: 'sentence', CHUNK: 'chunk' };
@@ -72,7 +73,7 @@ export default function BuildGame({ activityType, item, disabledIds, busy, onSub
     <DndContext sensors={sensors} onDragEnd={onDragEnd}>
       <div className="build">
         {item.content?.title && <h3 className="para-title">{item.content.title}</h3>}
-        {item.content?.hint && <p className="build-hint">{item.content.hint}</p>}
+        {item.content?.hint && <WithEnglish as="p" className="build-hint" text={item.content.hint} />}
 
         <div className={`slots ${layout}`}>
           {slots.map((s) => (
@@ -80,7 +81,7 @@ export default function BuildGame({ activityType, item, disabledIds, busy, onSub
           ))}
         </div>
 
-        <div className="preview" aria-live="polite">{preview || 'Ilagay ang mga piraso sa mga kahon.'}</div>
+        <div className="preview" aria-live="polite">{preview || <WithEnglish text="Ilagay ang mga piraso sa mga kahon." />}</div>
 
         <Pool>
           {pool.map((p) => <Piece key={p.id} piece={p} onTap={() => tapPiece(p)} />)}

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { authApi } from '../api/endpoints.js';
 import { errorMessage } from '../api/client.js';
-import { ErrorBox, GuideOwl } from '../components/ui.jsx';
+import { BackIcon, ErrorBox, GuideOwl } from '../components/ui.jsx';
 
 /** Reset link goes only to a verified parent email (SRS 1.3). */
 export default function ForgotPasswordPage() {
@@ -48,7 +48,7 @@ export default function ForgotPasswordPage() {
             guro, o gumawa ng bagong account.
           </GuideOwl>
         )}
-        <p className="muted"><Link to="/sign-in">← Bumalik sa Sign In</Link></p>
+        <p className="muted"><Link className="icon-text-link" to="/sign-in"><BackIcon /><span>Bumalik sa Sign In</span></Link></p>
       </div>
     </main>
   );

@@ -132,3 +132,4 @@ The research team exports data from Supabase (**Table Editor → Export to CSV**
 
 - Avatars, islands and avatar items use emoji as placeholder art.
 - The Filipino items, hints and feedback messages in `seed.sql` are drafts and still need review by a Grade 3 Filipino teacher.
+- The English help ("Translate" button) in `frontend/src/i18n/en.json` is a draft and still needs review. It is keyed by the exact Filipino text, so when you change a lesson, prompt, hint or feedback message in `generate_seed.py`, update its entry in `en.json` too (text with no entry simply shows no Translate button). Answer choices and game sentences are never translated, so English can't give the answer away.

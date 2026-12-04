@@ -102,12 +102,18 @@ ISLANDS = [
     (4, 4, "Isla ng Tambalan", "Ikaapat na Markahan"),
 ]
 
-# id, island, order, title, activity, competency, items_per_session, intro (| separates screens), worked example
+# id, island, order, title, activity, competency, items_per_session, intro (| separates screens),
+# worked example (one object, or a list for several example screens)
+# Hidden levels stay in the table (inactive, order_no moved past 100) so past sessions and attempts keep
+# pointing to real rows. Levels 4 and 6 were removed from Isla ng Pananda: they repeated level 2.
+INACTIVE_LEVELS = {4, 6}
 LEVELS = [
     (1, 1, 1, "Hanapin ang Bahagi", "MAZE_BAHAGI", "Pagtukoy sa simuno at panaguri", 10,
      "Ang SIMUNO ang pinag-uusapan sa pangungusap.|Ang PANAGURI ang nagsasabi tungkol sa simuno.",
-     {"sentence": "Ang mga bata ay naglalaro sa parke.", "highlight": "Ang mga bata", "label": "SIMUNO",
-      "explain": "Sila ang pinag-uusapan sa pangungusap."}),
+     [{"sentence": "Ang mga bata ay naglalaro sa parke.", "highlight": "Ang mga bata", "label": "SIMUNO",
+       "explain": "Sila ang pinag-uusapan sa pangungusap."},
+      {"sentence": "Ang mga bata ay naglalaro sa parke.", "highlight": "ay naglalaro sa parke", "label": "PANAGURI",
+       "explain": "Ito ang nagsasabi kung ano ang ginagawa ng mga bata."}]),
     (2, 3, 1, "Detektib ng Pananda I", "MAZE_PANANDA", "Pananda sa paglilista/paglalarawan at pagkakasunod-sunod", 10,
      "May mga salitang tumutulong sa atin na sundan ang teksto.|Ang 'Una,' 'Pagkatapos,' at 'Sa wakas' ay nagsasabi ng pagkakasunod-sunod.",
      {"sentence": "Una, naghilamos ako. Pagkatapos, kumain ako.", "highlight": "Pagkatapos", "label": "PAGKAKASUNOD-SUNOD",
@@ -116,7 +122,7 @@ LEVELS = [
      "Ang SUGNAY ay may simuno at panaguri.|Ang MALAYANG SUGNAY ay kayang tumayo nang mag-isa bilang pangungusap.",
      {"sentence": "Naglaro si Ana, at kumain si Ben.", "highlight": "Naglaro si Ana", "label": "MALAYANG SUGNAY",
       "explain": "Buo ang diwa nito at walang kasamang pangatnig."}),
-    (4, 3, 2, "Detektib ng Pananda II", "MAZE_PANANDA", "Pananda sa paglilista/paglalarawan at pagkakasunod-sunod", 10,
+    (4, 3, 102, "Detektib ng Pananda II", "MAZE_PANANDA", "Pananda sa paglilista/paglalarawan at pagkakasunod-sunod", 10,
      "Gamitin ang tamang pananda para sundan ang kuwento.|Ang 'tulad ng' at 'Halimbawa' ay ginagamit sa paglilista at paglalarawan.",
      {"sentence": "Maraming prutas sa palengke, tulad ng mangga at saging.", "highlight": "tulad ng",
       "label": "PAGLILISTA", "explain": "Ipinakikilala nito ang mga halimbawang inililista."}),
@@ -124,7 +130,7 @@ LEVELS = [
      "Ang TAMBALANG PANGUNGUSAP ay may dalawang malayang sugnay.|Pinagdurugtong sila ng PANGATNIG tulad ng at, pero, o, at kaya.",
      {"sentence": "Nagluto si Nanay, at naghugas si Tatay.", "highlight": "at", "label": "PANGATNIG",
       "explain": "Ito ang nagdudugtong sa dalawang sugnay."}),
-    (6, 3, 3, "Detektib ng Pananda III", "MAZE_PANANDA", "Pananda sa paglilista/paglalarawan at pagkakasunod-sunod", 10,
+    (6, 3, 103, "Detektib ng Pananda III", "MAZE_PANANDA", "Pananda sa paglilista/paglalarawan at pagkakasunod-sunod", 10,
      "Mas mahahaba na ang mga teksto rito.|Gamitin ang 'Sumunod' at 'Bukod dito' kung kailangan.",
      {"sentence": "Masarap ang prutas. Bukod dito, masustansiya rin ito.", "highlight": "Bukod dito",
       "label": "PAGLILISTA", "explain": "Nagdaragdag ito ng isa pang katangian."}),
@@ -136,7 +142,7 @@ LEVELS = [
      "Balikan natin ang tambalang pangungusap.|Hanapin ang pangatnig o ang pangungusap na may dalawang sugnay.",
      {"sentence": "Gusto mo ba ng tinapay, o gusto mo ng kanin?", "highlight": "o", "label": "PANGATNIG",
       "explain": "Ang 'o' ay ginagamit sa pagpili."}),
-    (9, 3, 4, "Detektib ng Pananda IV", "MAZE_PANANDA", "Pananda sa paglilista, pagkakasunod-sunod, at pagpapaliwanag", 10,
+    (9, 3, 2, "Detektib ng Pananda II", "MAZE_PANANDA", "Pananda sa paglilista, pagkakasunod-sunod, at pagpapaliwanag", 10,
      "May bagong pananda: para sa PAGPAPALIWANAG.|Ang 'Dahil dito,' 'Kaya naman,' at 'sapagkat' ay nagsasabi ng dahilan o bunga.",
      {"sentence": "Umulan nang malakas. Dahil dito, binaha ang kalye.", "highlight": "Dahil dito",
       "label": "PAGPAPALIWANAG", "explain": "Ipinakikita nito ang bunga ng nangyari."}),
@@ -369,7 +375,8 @@ def build_all():
         lines.append(f"INSERT INTO island (id, number, name, grading_period) VALUES ({', '.join(q(x) for x in i)});")
     for lv in LEVELS:
         lines.append("INSERT INTO level (id, island_id, order_no, title, activity_type, competency, items_per_session, "
-                     f"intro_text, worked_example) VALUES ({', '.join(q(x) for x in lv)});")
+                     f"intro_text, worked_example, is_active) VALUES ({', '.join(q(x) for x in lv)}, "
+                     f"{q(lv[0] not in INACTIVE_LEVELS)});")
 
     ids = {"item": 0, "piece": 0, "answer": 0, "hint": 0}
 

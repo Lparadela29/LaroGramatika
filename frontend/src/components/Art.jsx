@@ -32,6 +32,9 @@ const ACTIVITY_ICON = {
   BUILD_TAMBALAN: 'build', BUILD_TALATA: 'talata',
 };
 
+/** Sizes are given in px at the 18px base and drawn in rem, so art grows with the screen like the CSS. */
+const rem = (px) => `${px / 18}rem`;
+
 const Img = ({ src, className }) => <img className={className} src={src} alt="" draggable="false" />;
 
 export function avatarArtUrl(code) {
@@ -59,14 +62,14 @@ export function Avatar({ code, className = 'avatar-sm', items = [] }) {
 /** One avatar item on its own, cropped from the avatar frame. Falls back to the item's emoji. */
 export function ItemArt({ item, size = 56 }) {
   const url = item && glob.items[item.code];
-  if (!url) return <span className="item-emoji" style={{ fontSize: size * 0.75 }} aria-hidden="true">{item?.image}</span>;
+  if (!url) return <span className="item-emoji" style={{ fontSize: rem(size * 0.75) }} aria-hidden="true">{item?.image}</span>;
   const [x, y, s] = ITEM_CROP[item.code] || [0, 0, 95];
   return (
     <span
       className="item-art"
       aria-hidden="true"
       style={{
-        width: size, height: size, backgroundImage: `url(${url})`,
+        width: rem(size), height: rem(size), backgroundImage: `url(${url})`,
         backgroundSize: `${(96 / s) * 100}%`,
         backgroundPosition: `${(x / (96 - s)) * 100}% ${(y / (96 - s)) * 100}%`,
       }}
@@ -106,7 +109,7 @@ export function IslandArt({ n, locked }) {
 export function BadgeIcon({ code, earned = true, size = 72 }) {
   const url = glob.badges[code];
   return (
-    <span className={`badge-pic ${earned ? 'earned' : 'locked'}`} style={{ width: size, height: size }} aria-hidden="true">
+    <span className={`badge-pic ${earned ? 'earned' : 'locked'}`} style={{ width: rem(size), height: rem(size) }} aria-hidden="true">
       {url ? <Img src={url} /> : '🏅'}
       {!earned && <LockIcon className="lock-over" />}
     </span>
