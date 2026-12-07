@@ -1,6 +1,6 @@
 # LaroGramatika
 
-**A MATATAG-Aligned Game-Based Supplementary Platform for Grade 3 Filipino Sentence Construction and Text Marker Skills**
+**A MATATAG-Aligned Game-Based Supplementary Platform for Developing Compound Sentence Construction Skills of Grade 3 Filipino Learners **
 
 IT332 Capstone — Team 2627-sem1-it332-12, Cebu Institute of Technology – University
 Adviser: Engr. Ralph P. Laviste
